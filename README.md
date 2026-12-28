@@ -2,7 +2,7 @@
 
 本仓库汇总了基于统一三阶段工程交付规范（`interview-delivery-sop v1.2.1`）并行研发、并通过独立新鲜上下文六维审查（Gate 3 Adversarial Audit）的多个端到端工程项目，以及配套的方法论与演进记录。
 
-> 当前已推送 **Q1–Q6 六个已冻结交付项目 + SOP 方法论体系**；其余项目（Q7 ShipGate MCP 等）将在定稿后补推至本仓库。
+> 本仓库已完整收录 **Q1–Q7 全部七款端到端工程项目、Q8 全景产品宣传视频（1080p 60fps）及 SOP 方法论演进体系**。
 
 ---
 
@@ -16,6 +16,8 @@
 | [`q4-chrome-sidepanel-agent/`](./q4-chrome-sidepanel-agent/) | **Chrome Side Panel Agent** | Manifest V3 浏览器侧边栏 Agent 插件（TypeScript / Vite / MV3 Service Worker 状态检查点 / 0ms DOM TOCTOU 复核 / 递归脱敏） | **4.00 / 5.0** | 12 单元测试、6 项 MV3 端到端测试、26 项安全与边界探针 | `cd q4-chrome-sidepanel-agent && ./verify.sh` |
 | [`q5-mcp-terminal-controller/`](./q5-mcp-terminal-controller/) | **MCP Terminal Controller** | 持久化 POSIX PTY 终端控制 MCP Server（Python / Streamable HTTP & Stdio 双传输 / `pidfd` 与进程组清理 / 认证与 Host 校验） | **4.50 / 5.0** | 27 项安全与会话管理测试、Stdio/HTTP 双线协议探针、进程树零残留验证 | `cd q5-mcp-terminal-controller && ./verify.sh` |
 | [`q6-cipherpeer/`](./q6-cipherpeer/) | **CipherPeer** | 端到端加密 P2P 聊天室（WebRTC DataChannel / ECDH P-256 + AES-GCM / 盲中继零明文 / 纯 `'self'` 生产 CSP） | **4.17 / 5.0** | 15 单元测试、7 项端到端测试、18 项密码学与反重放探针、实时中继抓包零明文验证 | `cd q6-cipherpeer && ./verify.sh` |
+| [`q7-shipgate-mcp/`](./q7-shipgate-mcp/) | **ShipGate MCP** | MCP 与 Agent 工具红蓝对抗发布门禁（Python / FastAPI / 双版本真实 MCP 靶场 / 原子并发租约 / 覆盖率门禁 `PARTIAL_PASS` / `gpt-6-luna` 双透镜评审） | **4.00 / 5.0**（+ Tier A 升级） | T1–T8 全量 `verify.sh`、19 项独立对抗探针、5 项 Tier A 真线回归、1440px/390px Playwright 视觉 E2E（零泄漏） | `cd q7-shipgate-mcp && ./verify.sh` |
+| [`q8-promo-video/`](./q8-promo-video/) | **7 作品全景宣传视频** | 1080p 60fps 产品发布总片（Chromium 确定性逐帧合成 + 中文工作室口播 + 116 BPM BGM + `ffprobe`/10 帧接触表质检） | — | `113.98s` / `6,839` 帧 / `48.56 MB` 成片已挂载至 [Release `v1.0.0`](https://github.com/Kr-Yan/manus_project/releases/download/v1.0.0/Q8_7Products_Promo_1080p60.mp4) | 查阅 [`q8-promo-video/README.md`](./q8-promo-video/README.md) |
 | [`sop/`](./sop/) | **Delivery SOP & Meta-Log** | 三阶段门禁交付规范（`interview-delivery-sop v1.2.1`）、6 条左移工程不变量（I1–I6）、演进日志与跨项目排障手册 | — | `SOP_EVOLUTION.md`、`SKILL.md`、`rubric.md`、`doc-templates.md`、`Q8_PROMO_SCRIPT.md` | 查阅 [`sop/SOP_EVOLUTION.md`](./sop/SOP_EVOLUTION.md) |
 
 ---
@@ -47,9 +49,3 @@ pnpm install && ./verify.sh
 ```
 
 详细启动步骤与依赖要求请参阅各子项目内的 `README.md` 与 `docs/TEST_AND_DEBUG.md`。
-
----
-
-## 后续补推计划
-
-- **Q7 — ShipGate MCP**：BYOI 红蓝对抗门禁 MCP（完成后补推）

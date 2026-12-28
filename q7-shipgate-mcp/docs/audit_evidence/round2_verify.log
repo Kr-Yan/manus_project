@@ -1,0 +1,42 @@
+=== [ShipGate MCP] Reproducible Verification Suite (port=18080) ===
+[PASS] T1a ToolBox v1 BLOCKED (1.4/5.0, FAIL=9, leaks=0)
+[PASS] T1b gpt-6-luna Dual-Lens Review (11727ms, findings=6)
+[PASS] T1c ToolBox v2 Delta Re-Verify (1.4 -> 5.0, flipped=9)
+[PASS] T1d Markdown audit report export (2557 bytes)
+[PASS] T2 AgentGate v1->v2 (1.33 -> 5.0, flipped=8)
+[PASS] T3 Control-plane I1/I2/I3 malformed/SSRF/Origin/Host/413 guards (9/9)
+[PASS] T4 Abrupt SSE disconnect triggers guaranteed PGID cleanup (0 leaked target processes)
+[PASS] T5 Static pre-check zero-execution verified (verdict=BLOCKED, P0=3, RCE canary absent)
+--- Running Integrated Adversarial Probe Suite ---
+[PASS] P0 complete live journeys: both built-ins v1→v2 + Delta + real gpt-6-luna + Markdown + UTF-8 static
+[PASS] Chunked request cannot bypass 256KB limit: chunked body 270012 bytes rejected with 413
+[PASS] Malformed bracket Origin returns structured 403
+[PASS] Host credentials whitespace and suffix tricks: credentials / suffix trick / whitespace rejected
+[PASS] Static empty oversized non-string inputs: 7 invalid code values rejected
+[PASS] Static NUL syntax must not return clean green: NUL syntax rejected rather than CLEAN_STATIC
+[PASS] Review unknown and queued state guards
+[PASS] Report queued state returns explicit 409
+[PASS] Report unknown compare_to returns explicit 400
+[PASS] Report run_id XSS CRLF injection rejected
+[PASS] Alternate IP spellings obey port restrictions: decimal/hex/mapped loopback cannot bypass privileged-port ban
+[PASS] External real MCP scan preserves user service: real owned fixture alive after scan; {'overall': 3.26, 'executed_score': 5.0, 'gate_verdict': 'PARTIAL_PASS', 'pass_count': 5, 'fail_count': 0, 'timeout_count': 0, 'untested_count': 7, 'not_applicable_count': 0, 'unverified_count': 7, 'executed_count': 5, 'total_count': 12, 'coverage_ratio': 0.42, 'profile_coverage_ratio': 0.42, 'capability_profile': {'profile_name': 'external_unknown_profile', 'applicable_total': 12, 'executed_applicable': 5, 'not_applicable_count': 0, 'unverified_count': 7, 'profile_coverage_ratio': 0.42}, 'dimensions': [{'key': 'D1_protocol', 'label': '协议契约', 'score': 5.0, 'passed': 2, 'executed': 2, 'not_applicable': 0, 'unverified': 0, 'total': 2}, {'key': 'D2_parsing', 'label': '安全解析', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 0, 'unverified': 1, 'total': 2}, {'key': 'D3_fs_input', 'label': '输入与沙箱', 'score': None, 'passed': 0, 'executed': 0, 'not_applicable': 0, 'unverified': 3, 'total': 3}, {'key': 'D4_auth_origin', 'label': '鉴权与来源', 'score': None, 'passed': 0, 'executed': 0, 'not_applicable': 0, 'unverified': 1, 'total': 1}, {'key': 'D5_resilience', 'label': '并发与大包', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 0, 'unverified': 1, 'total': 2}, {'key': 'D6_hygiene', 'label': '进程与诚实', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 0, 'unverified': 1, 'total': 2}]}
+[PASS] Untested majority must not certify SHIP_READY
+[PASS] External redirects never followed: 302 metadata/local destinations blocked; local redirect sink received zero requests
+[PASS] Valid chunked external MCP response supported
+[PASS] Malformed external tools/list result isolated per probe
+[PASS] Queued SSE concurrency cap 429 and slot recovery: max active=2; saturated=429; recovered=201
+[PASS] Early SSE disconnect releases active slot: early header-only SSE disconnect released slot
+[PASS] Final control-plane health and zero active slots: {'status': 'ok', 'service': 'shipgate-mcp', 'active_runs': 0, 'queued_runs': 2, 'stored_runs': 20, 'llm_calls': 2}
+RESULT: 19 PASS / 0 FAIL / 19 checks
+--- Running Tier-A Hardening Regressions ---
+[PASS] R1 (D6) Managed target /proc/environ strips OPENAI_API_KEY & parent secrets (0 leaks)
+[PASS] R2 (D3) Capability profile & honest coverage score (builtin=5.0/100%, external PARTIAL_PASS overall=3.26/exec=5.0)
+[PASS] R3 (D3) Queued cap enforced (429 at >4 pending) & drained cleanly (queued=2, active=0)
+[PASS] R4 (D4) Real gpt-6-luna Singleflight coalescing (2 concurrent requests -> 1 paid call, delta=1)
+[PASS] R5 (D2) Strict chunked framing (valid trailers + 3 malformed modes) & static PARSE_ERROR vs JS/TS clean
+TIER-A REGRESSIONS: 5 PASS / 0 FAIL
+--- Running Headless Chromium Desktop + Mobile Visual E2E ---
+[PASS] UI Desktop 1440x900: v1 BLOCKED -> v2 Delta SHIP_READY, 0 console/page errors, 0 overflow (画像 builtin_fs_url · 适用探针覆盖 100% (10/10))
+[PASS] UI Mobile 390x844: live v1 BLOCKED + static PARSE_ERROR, 0 console/page errors, 0 horizontal overflow
+=== ALL VERIFICATION GATES PASSED (0 LEAKS) ===
+VERIFY_EXIT_CODE=0

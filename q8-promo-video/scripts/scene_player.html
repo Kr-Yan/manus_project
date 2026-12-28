@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #070B14; color: #F8FAFC;
+    font-family: "Noto Sans CJK SC", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: #070B14;
+  }
+  /* Deep-Space Engineering Background */
+  .bg-layer {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.042) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.042) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-glow-a, .bg-glow-b {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    filter: blur(110px);
+  }
+  .bg-glow-a { width: 920px; height: 920px; left: -240px; top: -260px; background: rgba(0, 240, 255, 0.11); }
+  .bg-glow-b { width: 880px; height: 880px; right: -220px; bottom: -260px; background: rgba(16, 185, 129, 0.10); }
+
+  /* Persistent Top Progress Bar */
+  #progress-track {
+    position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 90;
+    background: rgba(148, 163, 184, 0.12);
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #00F0FF, #10B981);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.7);
+  }
+
+  /* Persistent Top HUD */
+  #top-hud {
+    position: absolute; top: 22px; left: 56px; right: 56px; height: 64px; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .hud-left { display: flex; align-items: center; gap: 14px; }
+  .hud-index {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 14px; font-weight: 700;
+    padding: 7px 14px; border-radius: 8px;
+    background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.38);
+    color: #00F0FF; letter-spacing: 0.8px;
+  }
+  .hud-title {
+    font-size: 24px; font-weight: 800; color: #F8FAFC; letter-spacing: 0.4px;
+  }
+  .hud-right { display: flex; align-items: center; gap: 12px; }
+  .metric-pill {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 15px; font-weight: 700;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(13, 21, 38, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #E2E8F0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .metric-pill.green {
+    border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.14); color: #34D399;
+  }
+  .metric-pill.cyan {
+    border-color: rgba(0, 240, 255, 0.48); background: rgba(0, 240, 255, 0.12); color: #67E8F9;
+  }
+  .metric-pill.red {
+    border-color: rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.16); color: #FCA5A5;
+  }
+
+  /* Main Safe Hero Stage (y: 102..942 => height 840px) */
+  #stage {
+    position: absolute; top: 100px; left: 56px; right: 56px; height: 842px; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Bottom Subtitle Capsule (y: 960..1046, 100% clear of stage) */
+  #sub-wrap {
+    position: absolute; bottom: 28px; left: 100px; right: 100px; z-index: 80;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  #sub-box {
+    max-width: 1640px;
+    padding: 13px 30px;
+    border-radius: 14px;
+    background: rgba(4, 7, 15, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    font-size: 27px; font-weight: 600; color: #F8FAFC;
+    letter-spacing: 0.4px; line-height: 1.3; text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Scene Panels */
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.active { display: block; }
+
+  /* Glass Device Frame for Real Screenshots */
+  .device-frame {
+    position: relative;
+    background: rgba(11, 18, 33, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  .device-frame.emerald { border-color: rgba(16, 185, 129, 0.6); box-shadow: 0 28px 80px rgba(0,0,0,0.65), 0 0 42px rgba(16, 185, 129, 0.18); }
+  .device-frame.crimson { border-color: rgba(239, 68, 68, 0.65); box-shadow: 0 28px 80px rgba(0,0,0,0.65), 0 0 42px rgba(239, 68, 68, 0.22); }
+  .frame-bar {
+    height: 36px; padding: 0 16px;
+    background: rgba(15, 23, 42, 0.95);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: "DejaVu Sans Mono", monospace; font-size: 12px; color: #94A3B8;
+  }
+  .frame-dots { display: flex; gap: 7px; }
+  .fdot { width: 10px; height: 10px; border-radius: 50%; }
+  .fdot.r { background: #EF4444; } .fdot.y { background: #F59E0B; } .fdot.g { background: #10B981; }
+  .viewport-clip {
+    position: relative; overflow: hidden; background: #050911;
+  }
+  .viewport-clip img {
+    display: block; transform-origin: center center;
+  }
+
+  /* Floating Callout Chips */
+  .callout {
+    position: absolute; z-index: 40;
+    padding: 12px 18px; border-radius: 12px;
+    background: rgba(7, 11, 20, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 24px rgba(0, 240, 255, 0.18);
+    backdrop-filter: blur(8px);
+  }
+  .callout.green { border-color: rgba(16, 185, 129, 0.7); box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 28px rgba(16, 185, 129, 0.22); }
+  .callout.red { border-color: rgba(239, 68, 68, 0.75); box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 28px rgba(239, 68, 68, 0.25); }
+  .callout.gold { border-color: rgba(245, 158, 11, 0.75); box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 28px rgba(245, 158, 11, 0.22); }
+  .callout-k { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; color: #00F0FF; letter-spacing: 0.6px; margin-bottom: 3px; }
+  .callout.green .callout-k { color: #34D399; }
+  .callout.red .callout-k { color: #F87171; }
+  .callout.gold .callout-k { color: #FBBF24; }
+  .callout-v { font-size: 17px; font-weight: 700; color: #F8FAFC; }
+
+  /* Right Side Telemetry Column (for 4:3 / 1.16 aspect images like Q3/Q7) */
+  .split-layout {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 28px;
+  }
+  .side-stack {
+    width: 470px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .info-card {
+    background: rgba(13, 21, 38, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 14px; padding: 20px 22px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.4);
+  }
+  .info-card.active-cyan { border-color: rgba(0, 240, 255, 0.65); background: rgba(0, 240, 255, 0.08); }
+  .info-card.active-green { border-color: rgba(16, 185, 129, 0.65); background: rgba(16, 185, 129, 0.09); }
+  .info-card.active-red { border-color: rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.10); }
+  .info-card.active-gold { border-color: rgba(245, 158, 11, 0.7); background: rgba(245, 158, 11, 0.09); }
+  .ic-tag { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; color: #00F0FF; margin-bottom: 6px; letter-spacing: 0.6px; }
+  .info-card.active-green .ic-tag { color: #34D399; }
+  .info-card.active-red .ic-tag { color: #F87171; }
+  .info-card.active-gold .ic-tag { color: #FBBF24; }
+  .ic-title { font-size: 21px; font-weight: 800; color: #F8FAFC; margin-bottom: 6px; }
+  .ic-desc { font-size: 15px; color: #94A3B8; line-height: 1.5; }
+  .ic-code { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; color: #E2E8F0; background: rgba(4,7,14,0.75); padding: 8px 11px; border-radius: 8px; margin-top: 9px; border: 1px solid rgba(148,163,184,0.16); }
+
+  /* Scene 01: Hook */
+  .hook-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .hook-headline {
+    font-size: 72px; font-weight: 900; letter-spacing: 2px; text-align: center;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #F8FAFC, #00F0FF);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hook-headline.red-mode {
+    background: linear-gradient(90deg, #FFFFFF, #FCA5A5, #EF4444);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hook-sub {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 22px; font-weight: 700;
+    letter-spacing: 3px; color: #67E8F9; margin-bottom: 34px;
+  }
+  .hook-term {
+    width: 1060px; background: rgba(5, 9, 17, 0.95);
+    border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 32px 90px rgba(0,0,0,0.65);
+  }
+  .hook-term.alert { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 32px 90px rgba(239, 68, 68, 0.22); }
+  .hook-term-body {
+    padding: 26px 32px; font-family: "DejaVu Sans Mono", monospace; font-size: 18px; line-height: 1.75; color: #CBD5E1;
+    min-height: 280px;
+  }
+  .status-banner {
+    margin-top: 20px; padding: 18px 28px; border-radius: 12px;
+    font-family: "DejaVu Sans Mono", monospace; font-size: 28px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .status-banner.green { background: rgba(16, 185, 129, 0.16); border: 1.5px solid #10B981; color: #34D399; }
+  .status-banner.red { background: rgba(239, 68, 68, 0.18); border: 1.5px solid #EF4444; color: #FCA5A5; }
+  .fail-cards {
+    margin-top: 24px; width: 1260px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .fail-card {
+    background: rgba(28, 10, 16, 0.92);
+    border: 1.5px solid rgba(239, 68, 68, 0.72);
+    border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 18px 40px rgba(239, 68, 68, 0.18);
+  }
+  .fc-head { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; font-weight: 800; color: #F87171; margin-bottom: 6px; }
+  .fc-log { font-family: "DejaVu Sans Mono", monospace; font-size: 16px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px; }
+  .fc-note { font-size: 14px; color: #CBD5E1; }
+
+  /* Scene 02: SOP Pipeline */
+  .sop-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 0 8px; }
+  .sop-header { text-align: center; }
+  .sop-h1 { font-size: 52px; font-weight: 900; letter-spacing: 1px; color: #F8FAFC; }
+  .sop-h2 { font-family: "DejaVu Sans Mono", monospace; font-size: 18px; color: #00F0FF; margin-top: 6px; letter-spacing: 2px; }
+  .sop-nodes {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; position: relative; margin: 18px 0;
+  }
+  .sop-node {
+    background: rgba(13, 21, 38, 0.92);
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px; padding: 22px 22px;
+    position: relative;
+  }
+  .sop-node.lit {
+    border-color: rgba(0, 240, 255, 0.72);
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.12), rgba(13, 21, 38, 0.95));
+    box-shadow: 0 18px 46px rgba(0, 240, 255, 0.14);
+  }
+  .sop-node.lit-green {
+    border-color: rgba(16, 185, 129, 0.8);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.15), rgba(13, 21, 38, 0.95));
+    box-shadow: 0 18px 46px rgba(16, 185, 129, 0.18);
+  }
+  .sn-step { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: 700; color: #00F0FF; margin-bottom: 8px; }
+  .sop-node.lit-green .sn-step { color: #34D399; }
+  .sn-title { font-size: 22px; font-weight: 800; color: #F8FAFC; margin-bottom: 8px; }
+  .sn-desc { font-size: 15px; color: #94A3B8; line-height: 1.5; }
+
+  .sop-bottom {
+    display: grid; grid-template-columns: 1.65fr 1fr; gap: 24px; height: 340px;
+  }
+  .chart-panel {
+    background: rgba(10, 16, 30, 0.92); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px; padding: 20px 26px; display: flex; flex-direction: column;
+  }
+  .cp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .cp-title { font-size: 18px; font-weight: 700; color: #F8FAFC; }
+  .cp-legend { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; color: #94A3B8; display: flex; gap: 16px; }
+  .bars-grid {
+    flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; align-items: end; padding-top: 10px;
+  }
+  .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 8px; }
+  .bar-pair { display: flex; align-items: flex-end; gap: 7px; height: 185px; width: 100%; justify-content: center; }
+  .bar { width: 32px; border-radius: 7px 7px 2px 2px; position: relative; }
+  .bar.before { background: linear-gradient(180deg, #F59E0B, rgba(239, 68, 68, 0.65)); }
+  .bar.after { background: linear-gradient(180deg, #00F0FF, #10B981); box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); }
+  .bar-val { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-family: "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .bar.before .bar-val { color: #FBBF24; }
+  .bar.after .bar-val { color: #34D399; }
+  .bar-lbl { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; color: #CBD5E1; font-weight: 700; }
+
+  .kpi-panel {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(0, 240, 255, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 16px; padding: 24px 26px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .kpi-row { border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 14px; }
+  .kpi-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .kpi-k { font-size: 14px; color: #94A3B8; margin-bottom: 4px; }
+  .kpi-v { font-family: "DejaVu Sans Mono", monospace; font-size: 36px; font-weight: 800; color: #34D399; }
+  .kpi-v.cyan { color: #00F0FF; }
+
+  /* Scene 08: Q4 Browser + Flipping Side Panel */
+  .q4-browser {
+    display: flex; align-items: stretch; gap: 0;
+    border-radius: 18px; overflow: hidden;
+    border: 1.5px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    background: #0B1221;
+  }
+  .q4-flip-stage { width: 356px; height: 772px; perspective: 1400px; position: relative; background: #0B1221; border-left: 2px solid rgba(0, 240, 255, 0.35); }
+  .q4-flip-card {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+  }
+  .q4-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+  }
+  .q4-face.back { transform: rotateY(180deg); }
+  .q4-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Scene 09: Q7 Red -> Green Laser Sweep */
+  .q7-stage-box {
+    position: relative; width: 928px; height: 798px;
+    border-radius: 18px; overflow: hidden;
+  }
+  .q7-layer {
+    position: absolute; inset: 0;
+  }
+  .q7-layer img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center center; }
+  #q7-laser {
+    position: absolute; top: 0; bottom: 0; width: 8px; z-index: 30;
+    background: linear-gradient(180deg, #00F0FF, #10B981, #FFFFFF, #10B981, #00F0FF);
+    box-shadow: 0 0 36px 10px rgba(16, 185, 129, 0.85), 0 0 18px 4px #00F0FF;
+    display: none;
+  }
+
+  /* Scene 10: Outro 7-Product Wall + Manifesto */
+  .outro-wrap { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; justify-content: center; }
+  .outro-counters {
+    display: flex; justify-content: center; gap: 22px; margin-bottom: 24px;
+  }
+  .oc-pill {
+    padding: 12px 24px; border-radius: 12px;
+    background: rgba(13, 21, 38, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.38);
+    text-align: center;
+  }
+  .oc-pill.green { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.12); }
+  .oc-val { font-family: "DejaVu Sans Mono", monospace; font-size: 30px; font-weight: 900; color: #00F0FF; }
+  .oc-pill.green .oc-val { color: #34D399; }
+  .oc-lbl { font-size: 14px; color: #94A3B8; margin-top: 2px; font-weight: 600; }
+
+  .wall-row-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; padding: 0 120px; }
+  .wall-row-bot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .wall-card {
+    background: rgba(10, 16, 30, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+  .wall-card.hero-q7 { border-color: rgba(16, 185, 129, 0.72); box-shadow: 0 16px 44px rgba(16, 185, 129, 0.22); }
+  .wall-thumb { width: 100%; height: 222px; overflow: hidden; background: #050911; }
+  .wall-row-bot .wall-thumb { height: 205px; }
+  .wall-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .wall-meta {
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(7, 11, 20, 0.95);
+  }
+  .wm-name { font-size: 15px; font-weight: 800; color: #F8FAFC; }
+  .wm-score { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; font-weight: 800; color: #34D399; }
+
+  #manifesto-overlay {
+    position: absolute; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none; opacity: 0;
+  }
+  .mf-badge {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 15px; font-weight: 700;
+    letter-spacing: 3px; color: #00F0FF;
+    padding: 8px 20px; border-radius: 999px;
+    border: 1px solid rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.1);
+    margin-bottom: 30px;
+  }
+  .mf-line1 {
+    font-size: 74px; font-weight: 900; letter-spacing: 1px; color: #FFFFFF;
+    margin-bottom: 20px;
+    text-shadow: 0 0 40px rgba(0, 240, 255, 0.32);
+  }
+  .mf-line2 {
+    font-size: 38px; font-weight: 700; line-height: 1.45; max-width: 1460px;
+    background: linear-gradient(90deg, #67E8F9, #34D399, #F8FAFC);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 34px;
+  }
+  .mf-cn {
+    font-size: 26px; font-weight: 600; color: #CBD5E1; letter-spacing: 1.5px;
+    margin-bottom: 40px;
+  }
+  .mf-foot {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 16px; color: #64748B; letter-spacing: 2px;
+  }
+
+  /* Flash / Cut Transition Layer */
+  #flash-layer {
+    position: absolute; inset: 0; z-index: 85; pointer-events: none; opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="bg-layer"></div>
+  <div class="bg-glow-a" id="glow-a"></div>
+  <div class="bg-glow-b" id="glow-b"></div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <!-- Top Persistent HUD -->
+  <div id="top-hud">
+    <div class="hud-left">
+      <div class="hud-index" id="hud-index">HOOK</div>
+      <div class="hud-title" id="hud-title">4 小时极限工程冲刺 · 7 款真实产品全景</div>
+    </div>
+    <div class="hud-right" id="hud-pills"></div>
+  </div>
+
+  <!-- Hero Safe Stage -->
+  <div id="stage">
+
+    <!-- SCENE 01: HOOK -->
+    <div class="scene" id="sc-01_hook">
+      <div class="hook-wrap">
+        <div class="hook-headline" id="s1-h1">AI 写得快 ≠ 能上线</div>
+        <div class="hook-sub" id="s1-sub">5 MINUTES TO HAPPY PATH ...</div>
+        <div class="hook-term" id="s1-term">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div id="s1-term-title">agent@builder:~/sprint$ pytest --self-check</div>
+            <div id="s1-term-status" style="color:#34D399;">RUNNING</div>
+          </div>
+          <div class="hook-term-body">
+            <div id="s1-l1" style="opacity:0;"><span style="color:#00F0FF;">$</span> generating architecture, handlers &amp; unit tests... <span style="color:#34D399;">done (4m 42s)</span></div>
+            <div id="s1-l2" style="opacity:0;"><span style="color:#00F0FF;">$</span> running self-authored happy-path suite (18 tests)... <span style="color:#34D399;">18 passed</span></div>
+            <div id="s1-banner-green" class="status-banner green" style="opacity:0;">
+              <span>✓ AI Self-Test Passed</span>
+              <span style="font-size:18px;opacity:0.85;">100% HAPPY PATH</span>
+            </div>
+            <div id="s1-banner-red" class="status-banner red" style="display:none;">
+              <span>✗ REAL RED · BLOCKED FOR PRODUCTION</span>
+              <span style="font-size:18px;">INDEPENDENT ADVERSARIAL AUDIT</span>
+            </div>
+          </div>
+        </div>
+        <div class="fail-cards" id="s1-fails" style="opacity:0;">
+          <div class="fail-card" id="s1-f1">
+            <div class="fc-head">[FAIL · SANDBOX ESCAPE]</div>
+            <div class="fc-log">os.link sandbox escape</div>
+            <div class="fc-note">硬链接/软链绕过前缀校验，报错前已写盘</div>
+          </div>
+          <div class="fail-card" id="s1-f2">
+            <div class="fc-head">[FAIL · ASYNC RACE]</div>
+            <div class="fc-log">20x async replay race</div>
+            <div class="fc-note">并发 await 竞态突破防重放与限流窗口</div>
+          </div>
+          <div class="fail-card" id="s1-f3">
+            <div class="fc-head">[FAIL · UNHANDLED 500]</div>
+            <div class="fc-log">HTTP 500 on malformed URL</div>
+            <div class="fc-note">http://[localhost 与非法 UTF-8 击穿解析器</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 02: SOP v1.2.1 -->
+    <div class="scene" id="sc-02_sop">
+      <div class="sop-wrap">
+        <div class="sop-header">
+          <div class="sop-h1">4 小时 · 自进化工程交付流水线</div>
+          <div class="sop-h2">SOP v1.0 → v1.2.1 · 双专家透镜 × 质量左移 × 建修一体 / 建审分离</div>
+        </div>
+        <div class="sop-nodes">
+          <div class="sop-node" id="s2-n1">
+            <div class="sn-step">GATE 01 · PRE-CODE</div>
+            <div class="sn-title">双专家透镜评审</div>
+            <div class="sn-desc">透镜 A 拷问内核原语、并发与安全；透镜 B 把关 5 秒首屏与交互四态</div>
+          </div>
+          <div class="sop-node" id="s2-n2">
+            <div class="sn-step">SHIFT-LEFT · I1–I6</div>
+            <div class="sn-title">6 条工程不变量</div>
+            <div class="sn-desc">校验先于副作用、畸形解析零 500、大包/多字节边界、进程树零泄漏</div>
+          </div>
+          <div class="sop-node" id="s2-n3">
+            <div class="sn-step">GATE 03 · ZERO-CONTEXT</div>
+            <div class="sn-title">独立红灯对抗探针</div>
+            <div class="sn-desc">全新上下文面试官零 Mock 实跑，落盘可执行 adversarial_probe</div>
+          </div>
+          <div class="sop-node" id="s2-n4">
+            <div class="sn-step">CLOSE LOOP · DELTA</div>
+            <div class="sn-title">原 Builder 红转绿</div>
+            <div class="sn-desc">探针永久并入 verify.sh 跑通全绿，独立增量复核核销 P0/P1</div>
+          </div>
+        </div>
+        <div class="sop-bottom">
+          <div class="chart-panel">
+            <div class="cp-head">
+              <div class="cp-title">前 6 款核心产品独立面试官复评跃迁（Before → After）</div>
+              <div class="cp-legend">
+                <span><span style="color:#FBBF24;">■</span> 初评红灯</span>
+                <span><span style="color:#34D399;">■</span> 复评终审 (全员 ≥ 4.00)</span>
+              </div>
+            </div>
+            <div class="bars-grid" id="s2-bars"></div>
+          </div>
+          <div class="kpi-panel">
+            <div class="kpi-row">
+              <div class="kpi-k">前 6 题独立终审均分（全员 ≥ 4.00）</div>
+              <div class="kpi-v" id="s2-kpi-avg">4.11 / 5.0</div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-k">可执行对抗探针 / 零 Mock 自动化测试</div>
+              <div class="kpi-v cyan" id="s2-kpi-probes">183+ / 240+</div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-k">压轴 BYOI · ShipGate MCP 红转绿</div>
+              <div class="kpi-v">1.40 → 5.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 03: Q5 MCP TERMINAL CONTROLLER -->
+    <div class="scene" id="sc-03_q5">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div class="device-frame emerald" style="width:1440px;height:826px;">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div>Q5 · MCP Terminal Controller — 8-Tool Contract + Live verify.sh (27/27 PASS)</div>
+            <div style="color:#34D399;">ALL 6 DIMS = 4.5</div>
+          </div>
+          <div class="viewport-clip" style="width:1440px;height:790px;">
+            <img id="s3-img" src="../assets/q5_mcp_dualscreen.png" style="width:1440px;height:790px;object-fit:cover;" />
+          </div>
+        </div>
+        <div class="callout" id="s3-c1" style="left:60px;bottom:48px;opacity:0;">
+          <div class="callout-k">KERNEL ATOMIC HARVEST</div>
+          <div class="callout-v">os.pidfd_open + PR_SET_CHILD_SUBREAPER</div>
+        </div>
+        <div class="callout green" id="s3-c2" style="right:60px;bottom:48px;opacity:0;">
+          <div class="callout-k">DELTA RE-VERIFY · ZERO LEAK</div>
+          <div class="callout-v">27/27 实测全绿 · 0 Zombies · 4.50 / 5.0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 04: Q3 LOOMHARNESS -->
+    <div class="scene" id="sc-04_q3">
+      <div class="split-layout">
+        <div class="device-frame" style="width:948px;height:816px;">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div>LoomHarness · localhost:8787 · Self-Built Local Plugin Agent Harness</div>
+            <div style="color:#34D399;">SSE LIVE · 2 PLUGINS</div>
+          </div>
+          <div class="viewport-clip" style="width:948px;height:780px;">
+            <img id="s4-img" src="../assets/q3_loom_workbench.webp" style="width:948px;height:780px;object-fit:cover;" />
+          </div>
+        </div>
+        <div class="side-stack">
+          <div class="info-card" id="s4-c1">
+            <div class="ic-tag">IMMUTABLE CHECKPOINTS</div>
+            <div class="ic-title">三栏实时工作台 · SQLite WAL</div>
+            <div class="ic-desc">每步状态原子持久化，任务中途支持热插拔、热配与即时重启独立插件 Worker。</div>
+          </div>
+          <div class="info-card" id="s4-c2">
+            <div class="ic-tag">POLICY-GUARD INTERCEPTOR</div>
+            <div class="ic-title">高危写盘拦截 + 密钥自动脱敏</div>
+            <div class="ic-desc">在模型摄取前自动掩码明文凭据，拦截高危工具等待人类确认。</div>
+            <div class="ic-code">api_key = [REDACTED:API_KEY] · fail_closed</div>
+          </div>
+          <div class="info-card" id="s4-c3">
+            <div class="ic-tag">SUBPROCESS FAULT ISOLATION</div>
+            <div class="ic-title">rogue-probe 越权恶意插件演练</div>
+            <div class="ic-desc">零宿主机环境变量 + POSIX rlimits + 进程组 SIGKILL 超时，崩溃不连累宿主。</div>
+            <div class="ic-code">39/39 对抗探针全绿 · 3.00 → 4.00 / 5.0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 05: Q6 CIPHERPEER -->
+    <div class="scene" id="sc-05_q6">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div class="device-frame" id="s5-frame" style="width:1270px;height:820px;">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div id="s5-bar-title">CipherPeer · WebRTC DataChannel P2P Direct (AES-256-GCM + ECDH P-256)</div>
+            <div id="s5-bar-status" style="color:#34D399;">P2P DIRECT · EPOCH 1</div>
+          </div>
+          <div class="viewport-clip" style="width:1270px;height:784px;position:relative;">
+            <img id="s5-img-p2p" src="../assets/q6_cipher_p2p.png" style="position:absolute;inset:0;width:1270px;height:784px;object-fit:fill;" />
+            <img id="s5-img-tap" src="../assets/q6_cipher_wiretap.png" style="position:absolute;inset:0;width:1270px;height:784px;object-fit:fill;opacity:0;" />
+            <!-- Exact 1360x840 Native Pixel SVG Proof Connector: Plaintext -> Server-Eye Ciphertext -->
+            <svg id="s5-svg" viewBox="0 0 1360 840" style="position:absolute;inset:0;width:1270px;height:784px;pointer-events:none;opacity:0;">
+              <!-- Exact box around TOP_SECRET_V12_8812 (x=669..865, y=354..412) -->
+              <rect x="665" y="350" width="204" height="66" rx="12" fill="rgba(0,240,255,0.06)" stroke="#00F0FF" stroke-width="3.5" />
+              <!-- Exact box around BLIND_RELAY_CIPHERTEXT (280 B) (x=907..1343, y=411..547) -->
+              <rect x="903" y="407" width="444" height="144" rx="12" fill="rgba(245,158,11,0.06)" stroke="#F59E0B" stroke-width="4" />
+              <!-- Glowing pointer curve -->
+              <path id="s5-path" d="M 869 383 C 892 383, 882 475, 902 475" fill="none" stroke="#00F0FF" stroke-width="4.5" stroke-dasharray="140" stroke-dashoffset="140" />
+              <circle id="s5-dot" cx="902" cy="475" r="7" fill="#00F0FF" />
+            </svg>
+          </div>
+        </div>
+        <div class="callout green" id="s5-c1" style="left:48px;bottom:42px;opacity:0;">
+          <div class="callout-k">END-TO-END P2P + EPOCH PFS</div>
+          <div class="callout-v">双向 Safety Number 指纹核验 · 前向安全轮换</div>
+        </div>
+        <div class="callout gold" id="s5-c2" style="left:48px;bottom:42px;opacity:0;">
+          <div class="callout-k">LIVE WIRETAP PROOF · ZERO PLAINTEXT</div>
+          <div class="callout-v">服务端抓包实证：仅见 280 B 密文 · 纯 'self' CSP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 06: Q1 VOXTYPE -->
+    <div class="scene" id="sc-06_q1">
+      <div class="split-layout">
+        <div class="device-frame" style="width:1240px;height:810px;">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div id="s6-bar-title">VoxType · Real X11 Desktop · Non-Focus-Stealing Floating Capsule</div>
+            <div id="s6-bar-status" style="color:#F87171;">● LISTENING</div>
+          </div>
+          <div class="viewport-clip" style="width:1240px;height:774px;position:relative;">
+            <img id="s6-img-hud" src="../assets/slot4_q1_hud.png" style="position:absolute;inset:0;width:1240px;height:774px;object-fit:cover;" />
+            <img id="s6-img-inj" src="../assets/slot4_q1_injected.png" style="position:absolute;inset:0;width:1240px;height:774px;object-fit:cover;opacity:0;" />
+          </div>
+        </div>
+        <div class="side-stack" style="width:450px;">
+          <div class="info-card" id="s6-c1">
+            <div class="ic-tag">NON-FOCUS-STEALING HUD</div>
+            <div class="ic-title">不抢焦悬浮玻璃胶囊</div>
+            <div class="ic-desc">全局热键呼出录音，目标应用光标全程不失焦，口述润色直落任意窗口。</div>
+          </div>
+          <div class="info-card" id="s6-c2">
+            <div class="ic-tag">AT-SPI2 WIDGET GUARD</div>
+            <div class="ic-title">密码控件级精准拦截</div>
+            <div class="ic-desc">通过系统无障碍树识别 &lt;input type="password"&gt;，严禁语音误注入敏感凭据框。</div>
+          </div>
+          <div class="info-card" id="s6-c3">
+            <div class="ic-tag">ZERO-DISK PRIVACY</div>
+            <div class="ic-title">双 MIME 无损还原 + 零落盘</div>
+            <div class="ic-desc">注入后自动恢复富文本剪贴板，音频全程留存 /dev/shm 内存，59/59 探针全绿。</div>
+            <div class="ic-code">2.83 → 4.00 / 5.0 · 59/59 PASS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 07: Q2 NEON PUCK -->
+    <div class="scene" id="sc-07_q2">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div class="device-frame" style="width:1264px;height:820px;border-color:rgba(0,240,255,0.52);">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div id="s7-bar-title">NEON PUCK · Real-Time Multiplayer Air Hockey (60Hz Server-Authoritative)</div>
+            <div id="s7-bar-status" style="color:#00F0FF;">LOBBY · 0-LOGIN</div>
+          </div>
+          <div class="viewport-clip" style="width:1264px;height:784px;position:relative;">
+            <img id="s7-img-lob" src="../assets/slot5_q2_lobby.png" style="position:absolute;inset:0;width:1264px;height:784px;object-fit:cover;" />
+            <img id="s7-img-play" src="../assets/slot5_q2_playing.png" style="position:absolute;inset:0;width:1264px;height:784px;object-fit:cover;opacity:0;" />
+          </div>
+        </div>
+        <div class="callout" id="s7-c1" style="left:50px;bottom:44px;opacity:0;">
+          <div class="callout-k">60HZ FIXED-TIMESTEP PHYSICS</div>
+          <div class="callout-v">服务端权威物理裁决 · 2ms 实时同步</div>
+        </div>
+        <div class="callout green" id="s7-c2" style="right:50px;bottom:44px;opacity:0;">
+          <div class="callout-k">16-ROOM FULL CONCURRENCY STRESS</div>
+          <div class="callout-v">P95 = 17.67ms · 两轮 7 阶段 verify.sh 全绿</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 08: Q4 SIDEPILOT CHROME MV3 -->
+    <div class="scene" id="sc-08_q4">
+      <div class="split-layout">
+        <div class="q4-browser">
+          <div style="width:940px;height:772px;display:flex;flex-direction:column;">
+            <div class="frame-bar">
+              <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+              <div>Acme Support Ticket Desk — Live DOM Element Highlight (#2563EB)</div>
+              <div style="color:#60A5FA;">#6 · Awaiting approval</div>
+            </div>
+            <div class="viewport-clip" style="width:940px;height:736px;">
+              <img id="s8-img-web" src="../assets/slot6_q4_highlight.png" style="width:940px;height:736px;object-fit:cover;object-position:center bottom;transform-origin:center 85%;" />
+            </div>
+          </div>
+          <div class="q4-flip-stage" id="s8-flip-stage">
+            <div class="q4-flip-card" id="s8-flip-card">
+              <div class="q4-face front">
+                <img src="../assets/slot6_q4_approval.png" />
+              </div>
+              <div class="q4-face back">
+                <img src="../assets/slot6_q4_target_changed.png" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="side-stack" style="width:410px;">
+          <div class="info-card" id="s8-c1">
+            <div class="ic-tag">TRANSPARENT PLAN + HIGHLIGHT</div>
+            <div class="ic-title">#2563EB 网页高亮 + 人工审批</div>
+            <div class="ic-desc">计划步骤透明可见，高风险提交按钮强制挂起审批，出站前全树递归脱敏。</div>
+          </div>
+          <div class="info-card" id="s8-c2">
+            <div class="ic-tag">0MS DOM FINGERPRINT GUARD</div>
+            <div class="ic-title">TARGET_CHANGED 实时急停</div>
+            <div class="ic-desc">执行前 0ms 重验目标节点指纹；页面一旦被动态篡改，立即安全中止。</div>
+            <div class="ic-code">2.67 → 4.00 / 5.0 · 26/26 PASS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 09: Q7 SHIPGATE MCP (CLIMAX) -->
+    <div class="scene" id="sc-09_q7">
+      <div class="split-layout">
+        <div class="device-frame crimson" id="s9-frame" style="width:930px;height:824px;">
+          <div class="frame-bar">
+            <div class="frame-dots"><span class="fdot r"></span><span class="fdot y"></span><span class="fdot g"></span></div>
+            <div id="s9-bar-title">ShipGate MCP · ToolBox MCP (v1 带病靶场) · 127.0.0.1</div>
+            <div id="s9-bar-status" style="color:#F87171;">BLOCKED · 1.40 / 5.0</div>
+          </div>
+          <div class="q7-stage-box" style="width:930px;height:788px;">
+            <div class="q7-layer" id="s9-red-layer">
+              <img id="s9-img-red" src="../assets/slot7_q7_1.webp" />
+            </div>
+            <div class="q7-layer" id="s9-green-layer" style="clip-path: inset(0 100% 0 0);">
+              <img id="s9-img-green" src="../assets/slot7_q7_2.webp" />
+            </div>
+            <div id="q7-laser"></div>
+          </div>
+        </div>
+        <div class="side-stack">
+          <div class="info-card" id="s9-c1">
+            <div class="ic-tag">BYOI · METHODOLOGY AS PRODUCT</div>
+            <div class="ic-title">把 4 小时红蓝 SOP 产品化</div>
+            <div class="ic-desc">专攻 MCP Server 与 Agent 工具上线前红蓝对抗门禁，零 Mock 真进程实跑。</div>
+          </div>
+          <div class="info-card" id="s9-c2">
+            <div class="ic-tag">STAGE 1 · v1 带病靶场实证</div>
+            <div class="ic-title">BLOCKED · 1.40 / 5.0</div>
+            <div class="ic-desc">1 PASS / 9 FAIL，抓出 JSON 标量 500、布尔 id、畸形 URL 与路径逃逸，联动 gpt-6-luna 双透镜生成修复指令。</div>
+            <div class="ic-code" style="color:#FCA5A5;">PGID 进程树销毁核验 · /proc 残留 = 0</div>
+          </div>
+          <div class="info-card" id="s9-c3">
+            <div class="ic-tag">STAGE 2 · v2 DELTA RE-VERIFY</div>
+            <div class="ic-title">SHIP_READY · 5.00 / 5.0</div>
+            <div class="ic-desc">一键切换加固版复测，9 项红灯逐条翻绿，六维雷达图由红胀绿！</div>
+            <div class="ic-code" style="color:#34D399;">Delta: 1.40 → 5.00 (+3.60) · 10 PASS / 0 FAIL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 10: OUTRO -->
+    <div class="scene" id="sc-10_outro">
+      <div class="outro-wrap">
+        <div id="s10-wall">
+          <div class="outro-counters">
+            <div class="oc-pill"><div class="oc-val" id="oc-1">7</div><div class="oc-lbl">Real Shipped Products</div></div>
+            <div class="oc-pill green"><div class="oc-val" id="oc-2">4.11 / 5.0</div><div class="oc-lbl">Q1–Q6 Independent Avg</div></div>
+            <div class="oc-pill"><div class="oc-val" id="oc-3">183+</div><div class="oc-lbl">Executable Adversarial Probes</div></div>
+            <div class="oc-pill green"><div class="oc-val" id="oc-4">240+</div><div class="oc-lbl">Zero-Mock Automated Tests</div></div>
+            <div class="oc-pill"><div class="oc-val" id="oc-5">4 Hours</div><div class="oc-lbl">SOP v1.2.1 Sprint</div></div>
+          </div>
+          <div class="wall-row-top">
+            <div class="wall-card" id="wc-0"><div class="wall-thumb"><img src="../assets/q5_mcp_dualscreen.png" /></div><div class="wall-meta"><span class="wm-name">Q5 · MCP Terminal</span><span class="wm-score">4.50 / 5.0</span></div></div>
+            <div class="wall-card" id="wc-1"><div class="wall-thumb"><img src="../assets/q3_loom_workbench.webp" /></div><div class="wall-meta"><span class="wm-name">Q3 · LoomHarness</span><span class="wm-score">4.00 / 5.0</span></div></div>
+            <div class="wall-card" id="wc-2"><div class="wall-thumb"><img src="../assets/q6_cipher_wiretap.png" /></div><div class="wall-meta"><span class="wm-name">Q6 · CipherPeer</span><span class="wm-score">4.17 / 5.0</span></div></div>
+          </div>
+          <div class="wall-row-bot">
+            <div class="wall-card" id="wc-3"><div class="wall-thumb" style="background:#000;"><img src="../assets/slot4_q1_injected.png" style="object-fit:contain;object-position:center;" /></div><div class="wall-meta"><span class="wm-name">Q1 · VoxType</span><span class="wm-score">4.00 / 5.0</span></div></div>
+            <div class="wall-card" id="wc-4"><div class="wall-thumb"><img src="../assets/slot5_q2_playing.png" /></div><div class="wall-meta"><span class="wm-name">Q2 · NEON PUCK</span><span class="wm-score">4.00 / 5.0</span></div></div>
+            <div class="wall-card" id="wc-5"><div class="wall-thumb"><img src="../assets/slot6_q4_highlight.png" style="object-position:center bottom;" /></div><div class="wall-meta"><span class="wm-name">Q4 · SidePilot MV3</span><span class="wm-score">4.00 / 5.0</span></div></div>
+            <div class="wall-card hero-q7" id="wc-6"><div class="wall-thumb"><img src="../assets/slot7_q7_2.webp" /></div><div class="wall-meta"><span class="wm-name">Q7 · ShipGate MCP</span><span class="wm-score">1.40 → 5.00</span></div></div>
+          </div>
+        </div>
+
+        <div id="manifesto-overlay">
+          <div class="mf-badge">4-HOUR SPRINT · 7 REAL PRODUCTS · ZERO MOCKS</div>
+          <div class="mf-line1">AI builds at light speed.</div>
+          <div class="mf-line2">Architecture, adversarial proof &amp; human judgment make it ship-ready.</div>
+          <div class="mf-cn">AI 赋予光速构建 · 架构敬畏、对抗实证与人类判断决定交付</div>
+          <div class="mf-foot">SOP v1.2.1 · 6-PROJECT AVG 4.11 / 5.0 · 183+ ADVERSARIAL PROBES · 240+ AUTOMATED TESTS</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /stage -->
+
+  <!-- Bottom Subtitle -->
+  <div id="sub-wrap"><div id="sub-box"></div></div>
+  <div id="flash-layer"></div>
+</div>
+
+<script>
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = t => { t = clamp(t); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Populate Scene 02 real frozen score chart once
+const SCORES = [
+  { id: "Q5", b: 3.17, a: 4.50 },
+  { id: "Q6", b: 3.17, a: 4.17 },
+  { id: "Q3", b: 3.00, a: 4.00 },
+  { id: "Q2", b: 3.00, a: 4.00 },
+  { id: "Q1", b: 2.83, a: 4.00 },
+  { id: "Q4", b: 2.67, a: 4.00 },
+];
+(function initBars() {
+  const host = document.getElementById("s2-bars");
+  SCORES.forEach((s, i) => {
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    col.innerHTML = `
+      <div class="bar-pair">
+        <div class="bar before" id="s2-b-${i}" style="height:0px;"><div class="bar-val">${s.b.toFixed(2)}</div></div>
+        <div class="bar after" id="s2-a-${i}" style="height:0px;"><div class="bar-val">${s.a.toFixed(2)}</div></div>
+      </div>
+      <div class="bar-lbl">${s.id}</div>
+    `;
+    host.appendChild(col);
+  });
+})();
+
+const HUD_META = {
+  "01_hook":  { idx: "PROLOGUE", title: "真实工程防线 · 从假绿灯到真红灯", pills: [["4H SPRINT", "cyan"], ["ZERO MOCKS", "green"]] },
+  "02_sop":   { idx: "PIPELINE", title: "自进化工程交付流水线 · SOP v1.2.1", pills: [["六题均分 4.11 / 5.0", "green"], ["183+ 对抗探针", "cyan"]] },
+  "03_q5":    { idx: "01 / 07 · Q5", title: "MCP Terminal Controller · 持久化终端控制器", pills: [["3.17 → 4.50 / 5.0", "green"], ["27/27 PASS · 0 Zombies", "cyan"]] },
+  "04_q3":    { idx: "02 / 07 · Q3", title: "LoomHarness · 自研本地插件化 Agent 引擎", pills: [["3.00 → 4.00 / 5.0", "green"], ["39/39 对抗探针", "cyan"]] },
+  "05_q6":    { idx: "03 / 07 · Q6", title: "CipherPeer · WebRTC P2P 端到端加密聊天室", pills: [["3.17 → 4.17 / 5.0", "green"], ["18/18 探针 · 0 CSP 违规", "cyan"]] },
+  "06_q1":    { idx: "04 / 07 · Q1", title: "VoxType · 原生桌面语音输入与隐私守卫", pills: [["2.83 → 4.00 / 5.0", "green"], ["59/59 探针 · 零落盘", "cyan"]] },
+  "07_q2":    { idx: "05 / 07 · Q2", title: "NEON PUCK · 60Hz 权威物理实时联机游戏", pills: [["3.00 → 4.00 / 5.0", "green"], ["14/14 探针 · P95 17.67ms", "cyan"]] },
+  "08_q4":    { idx: "06 / 07 · Q4", title: "SidePilot · Chrome MV3 侧边栏浏览器代理", pills: [["2.67 → 4.00 / 5.0", "green"], ["26/26 探针 · 0ms DOM 校验", "cyan"]] },
+  "09_q7":    { idx: "07 / 07 · Q7", title: "ShipGate MCP · BYOI 红蓝对抗上线门禁", pills: [["v1 BLOCKED 1.40", "red"], ["MCP & Agent 专测", "cyan"]] },
+  "10_outro": { idx: "FINALE", title: "7 款真实作品全景 · 4 小时极限冲刺交付", pills: [["7 REAL PRODUCTS", "cyan"], ["240+ ZERO-MOCK TESTS", "green"]] },
+};
+
+function setHud(sceneId, overridePills) {
+  const m = HUD_META[sceneId];
+  document.getElementById("hud-index").textContent = m.idx;
+  document.getElementById("hud-title").textContent = m.title;
+  const pills = overridePills || m.pills;
+  document.getElementById("hud-pills").innerHTML = pills
+    .map(([txt, cls]) => `<div class="metric-pill ${cls}">${txt}</div>`).join("");
+}
+
+window.renderFrame = function(cfg) {
+  const { id, t, dur, globalT, totalS, subtitles, flipLocal } = cfg;
+
+  // Progress bar
+  document.getElementById("progress-fill").style.width = `${clamp(globalT / totalS) * 100}%`;
+
+  // Activate scene
+  document.querySelectorAll(".scene").forEach(el => el.classList.remove("active"));
+  const scEl = document.getElementById(`sc-${id}`);
+  scEl.classList.add("active");
+
+  // Scene entrance / exit alpha
+  const enterA = easeOut(t / 0.28);
+  const exitA = id === "10_outro" ? (t > dur - 0.65 ? 1 - easeInOut((t - (dur - 0.65)) / 0.65) : 1)
+                                  : (t > dur - 0.22 ? 1 - clamp((t - (dur - 0.22)) / 0.22) : 1);
+  scEl.style.opacity = (enterA * exitA).toFixed(4);
+
+  // Ambient glow shift
+  const ga = document.getElementById("glow-a");
+  const gb = document.getElementById("glow-b");
+  ga.style.background = "rgba(0, 240, 255, 0.11)";
+  gb.style.background = "rgba(16, 185, 129, 0.10)";
+  const flash = document.getElementById("flash-layer");
+  flash.style.opacity = "0";
+
+  // Subtitle sync
+  let subText = "";
+  for (const s of subtitles) {
+    if (t >= s.start - 0.05 && t <= s.end + 0.15) { subText = s.text; break; }
+  }
+  const subWrap = document.getElementById("sub-wrap");
+  const subBox = document.getElementById("sub-box");
+  if (subText) {
+    subWrap.style.opacity = "1";
+    subBox.textContent = subText;
+  } else {
+    subWrap.style.opacity = "0";
+  }
+
+  // Default HUD
+  setHud(id);
+  document.getElementById("top-hud").style.opacity = "1";
+
+  // ============ SCENE 01: HOOK ============
+  if (id === "01_hook") {
+    const redCut = 3.55;
+    const isRed = t >= redCut;
+    const h1 = document.getElementById("s1-h1");
+    const sub = document.getElementById("s1-sub");
+    const term = document.getElementById("s1-term");
+    const bG = document.getElementById("s1-banner-green");
+    const bR = document.getElementById("s1-banner-red");
+    const fails = document.getElementById("s1-fails");
+
+    document.getElementById("s1-l1").style.opacity = easeOut((t - 0.15) / 0.35);
+    document.getElementById("s1-l2").style.opacity = easeOut((t - 0.85) / 0.35);
+
+    if (!isRed) {
+      h1.className = "hook-headline";
+      sub.textContent = "5 MINUTES TO CODE · 100% SELF-TEST PASS";
+      sub.style.color = "#67E8F9";
+      term.className = "hook-term";
+      document.getElementById("s1-term-status").textContent = t > 1.5 ? "PASSED" : "RUNNING";
+      document.getElementById("s1-term-status").style.color = "#34D399";
+      bG.style.display = "flex";
+      bG.style.opacity = easeOut((t - 1.45) / 0.35);
+      bR.style.display = "none";
+      fails.style.opacity = "0";
+      const sc = lerp(0.95, 1.01, easeOut(t / 3.2));
+      term.style.transform = `scale(${sc.toFixed(4)})`;
+    } else {
+      const rt = t - redCut;
+      ga.style.background = "rgba(239, 68, 68, 0.22)";
+      gb.style.background = "rgba(239, 68, 68, 0.12)";
+      if (rt < 0.22) {
+        flash.style.background = "rgba(239, 68, 68, 0.35)";
+        flash.style.opacity = (1 - rt / 0.22).toFixed(3);
+      }
+      h1.className = "hook-headline red-mode";
+      sub.textContent = "FAKE GREEN  →  REAL RED";
+      sub.style.color = "#F87171";
+      term.className = "hook-term alert";
+      document.getElementById("s1-term-status").textContent = "3 CRITICAL FAILURES";
+      document.getElementById("s1-term-status").style.color = "#F87171";
+      bG.style.display = "none";
+      bR.style.display = "flex";
+      const shake = rt < 0.25 ? Math.sin(rt * 90) * (1 - rt / 0.25) * 8 : 0;
+      term.style.transform = `translateX(${shake.toFixed(2)}px) scale(0.98)`;
+      fails.style.opacity = "1";
+      ["s1-f1", "s1-f2", "s1-f3"].forEach((fid, idx) => {
+        const el = document.getElementById(fid);
+        const p = easeOut((rt - idx * 0.22) / 0.38);
+        el.style.opacity = p.toFixed(3);
+        el.style.transform = `translateY(${lerp(28, 0, p).toFixed(1)}px)`;
+      });
+    }
+  }
+
+  // ============ SCENE 02: SOP ============
+  else if (id === "02_sop") {
+    const litTimes = [0.4, 2.0, 4.2, 6.2];
+    litTimes.forEach((lt, i) => {
+      const el = document.getElementById(`s2-n${i+1}`);
+      const p = easeOut((t - lt + 0.3) / 0.45);
+      el.style.opacity = Math.max(0.25, p).toFixed(3);
+      el.style.transform = `translateY(${lerp(18, 0, p).toFixed(1)}px)`;
+      el.className = "sop-node" + (t >= lt ? (i === 3 ? " lit-green" : " lit") : "");
+    });
+    // Animated score bars
+    const bp = easeInOut((t - 1.6) / 1.8);
+    const ap = easeInOut((t - 4.4) / 2.2);
+    SCORES.forEach((s, i) => {
+      const hB = (s.b / 5.0) * 162 * clamp(bp * 1.15 - i * 0.04);
+      const hA = (s.a / 5.0) * 162 * clamp(ap * 1.15 - i * 0.05);
+      document.getElementById(`s2-b-${i}`).style.height = `${hB.toFixed(1)}px`;
+      document.getElementById(`s2-a-${i}`).style.height = `${hA.toFixed(1)}px`;
+    });
+    const kp = easeOut((t - 5.2) / 1.8);
+    document.getElementById("s2-kpi-avg").textContent = `${lerp(2.97, 4.11, kp).toFixed(2)} / 5.0`;
+    document.getElementById("s2-kpi-probes").textContent = `${Math.round(lerp(27, 183, kp))}+ / ${Math.round(lerp(40, 240, kp))}+`;
+  }
+
+  // ============ SCENE 03: Q5 MCP TERMINAL ============
+  else if (id === "03_q5") {
+    const img = document.getElementById("s3-img");
+    let scale = 1.0, tx = 0, ty = 0;
+    if (t < 3.0) {
+      scale = lerp(1.0, 1.04, easeInOut(t / 3.0));
+    } else if (t < 7.0) {
+      // Zoom into left RingBuffer + pidfd / PR_SET_CHILD_SUBREAPER
+      const p = easeInOut((t - 3.0) / 1.2);
+      scale = lerp(1.04, 1.32, p);
+      tx = lerp(0, 204, p);
+      ty = lerp(0, -52, p);
+    } else {
+      // Glide right to verify.sh 27/27 PASS + 4.50 / 5.0
+      const p = easeInOut((t - 7.0) / 1.2);
+      scale = lerp(1.32, 1.36, p);
+      tx = lerp(204, -225, p);
+      ty = lerp(-52, -20, p);
+    }
+    img.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+    document.getElementById("s3-c1").style.opacity = (t >= 3.2 && t < 7.2 ? easeOut((t - 3.2) / 0.4) : 0).toFixed(3);
+    document.getElementById("s3-c2").style.opacity = (t >= 7.3 ? easeOut((t - 7.3) / 0.4) : 0).toFixed(3);
+  }
+
+  // ============ SCENE 04: Q3 LOOMHARNESS ============
+  else if (id === "04_q3") {
+    const img = document.getElementById("s4-img");
+    let scale = 1.0, tx = 0, ty = 0;
+    let activeCard = 1;
+    if (t < 3.0) {
+      scale = lerp(1.0, 1.04, easeInOut(t / 3.0));
+      activeCard = 1;
+    } else if (t < 6.8) {
+      // Zoom to center gold HUMAN APPROVAL REQUIRED & [REDACTED:API_KEY]
+      const p = easeInOut((t - 3.0) / 1.0);
+      scale = lerp(1.04, 1.56, p);
+      tx = lerp(0, 35, p);
+      ty = lerp(0, 88, p);
+      activeCard = 2;
+    } else {
+      // Pan right to Plugin Sandbox Dock + red Install rogue-probe
+      const p = easeInOut((t - 6.8) / 1.0);
+      scale = lerp(1.56, 1.54, p);
+      tx = lerp(35, -238, p);
+      ty = lerp(88, -58, p);
+      activeCard = 3;
+    }
+    img.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+    document.getElementById("s4-c1").className = "info-card" + (activeCard === 1 ? " active-cyan" : "");
+    document.getElementById("s4-c2").className = "info-card" + (activeCard === 2 ? " active-gold" : "");
+    document.getElementById("s4-c3").className = "info-card" + (activeCard === 3 ? " active-red" : "");
+  }
+
+  // ============ SCENE 05: Q6 CIPHERPEER ============
+  else if (id === "05_q6") {
+    const cut = 4.2;
+    const p2p = document.getElementById("s5-img-p2p");
+    const tap = document.getElementById("s5-img-tap");
+    const svg = document.getElementById("s5-svg");
+    const path = document.getElementById("s5-path");
+    const dot = document.getElementById("s5-dot");
+    const frame = document.getElementById("s5-frame");
+
+    if (t < cut) {
+      p2p.style.opacity = "1";
+      tap.style.opacity = "0";
+      svg.style.opacity = "0";
+      const sc = lerp(1.0, 1.06, easeInOut(t / cut));
+      p2p.style.transform = `scale(${sc.toFixed(4)})`;
+      frame.className = "device-frame emerald";
+      document.getElementById("s5-bar-title").textContent = "CipherPeer · WebRTC DataChannel P2P Direct (AES-256-GCM + ECDH P-256)";
+      document.getElementById("s5-bar-status").textContent = "P2P DIRECT · SAFETY NUMBER VERIFIED";
+      document.getElementById("s5-bar-status").style.color = "#34D399";
+      document.getElementById("s5-c1").style.opacity = easeOut((t - 0.5) / 0.4).toFixed(3);
+      document.getElementById("s5-c2").style.opacity = "0";
+    } else {
+      const rt = t - cut;
+      p2p.style.opacity = "0";
+      tap.style.opacity = "1";
+      if (rt < 0.16) {
+        flash.style.background = "rgba(0, 240, 255, 0.22)";
+        flash.style.opacity = (1 - rt / 0.16).toFixed(3);
+      }
+      const sc = lerp(1.0, 1.08, easeInOut(rt / (dur - cut)));
+      const tx = lerp(0, -32, easeInOut(rt / (dur - cut)));
+      tap.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sc.toFixed(4)})`;
+      svg.style.transform = tap.style.transform;
+      svg.style.opacity = easeOut((rt - 0.4) / 0.35).toFixed(3);
+      const drawP = easeOut((rt - 0.65) / 0.75);
+      path.setAttribute("stroke-dashoffset", (140 * (1 - drawP)).toFixed(1));
+      dot.style.opacity = drawP > 0.85 ? "1" : "0";
+      frame.className = "device-frame";
+      frame.style.borderColor = "rgba(245, 158, 11, 0.62)";
+      document.getElementById("s5-bar-title").textContent = "CipherPeer · WSS Blind Relay Mode + Live Server-Eye Wiretap Proof";
+      document.getElementById("s5-bar-status").textContent = "BLIND RELAY · 280 B CIPHERTEXT ONLY";
+      document.getElementById("s5-bar-status").style.color = "#FBBF24";
+      document.getElementById("s5-c1").style.opacity = "0";
+      document.getElementById("s5-c2").style.opacity = easeOut((rt - 0.8) / 0.4).toFixed(3);
+    }
+  }
+
+  // ============ SCENE 06: Q1 VOXTYPE ============
+  else if (id === "06_q1") {
+    const cut = 4.6;
+    const hudImg = document.getElementById("s6-img-hud");
+    const injImg = document.getElementById("s6-img-inj");
+    if (t < cut) {
+      hudImg.style.opacity = "1";
+      injImg.style.opacity = "0";
+      const sc = lerp(1.0, 1.07, easeInOut(t / cut));
+      const ty = lerp(0, -24, easeInOut(t / cut));
+      hudImg.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      document.getElementById("s6-bar-status").textContent = "● LISTENING · NON-FOCUS HUD";
+      document.getElementById("s6-bar-status").style.color = "#F87171";
+      document.getElementById("s6-c1").className = "info-card active-cyan";
+      document.getElementById("s6-c2").className = "info-card";
+      document.getElementById("s6-c3").className = "info-card";
+    } else {
+      const rt = t - cut;
+      const fade = easeOut(rt / 0.35);
+      hudImg.style.opacity = (1 - fade).toFixed(3);
+      injImg.style.opacity = fade.toFixed(3);
+      const sc = lerp(1.0, 1.06, easeInOut(rt / (dur - cut)));
+      injImg.style.transform = `scale(${sc.toFixed(4)})`;
+      document.getElementById("s6-bar-status").textContent = "✓ INJECTED · CLIPBOARD RESTORED";
+      document.getElementById("s6-bar-status").style.color = "#34D399";
+      document.getElementById("s6-c1").className = "info-card";
+      document.getElementById("s6-c2").className = "info-card" + (rt < 3.0 ? " active-gold" : "");
+      document.getElementById("s6-c3").className = "info-card" + (rt >= 3.0 ? " active-green" : "");
+    }
+  }
+
+  // ============ SCENE 07: Q2 NEON PUCK ============
+  else if (id === "07_q2") {
+    const cut = 2.9;
+    const lob = document.getElementById("s7-img-lob");
+    const play = document.getElementById("s7-img-play");
+    ga.style.background = "rgba(0, 240, 255, 0.16)";
+    gb.style.background = "rgba(236, 72, 153, 0.14)";
+    if (t < cut) {
+      lob.style.opacity = "1";
+      play.style.opacity = "0";
+      lob.style.transform = `scale(${lerp(1.0, 1.06, easeInOut(t / cut)).toFixed(4)})`;
+      document.getElementById("s7-bar-status").textContent = "LOBBY · 0-LOGIN QUICK MATCH";
+      document.getElementById("s7-c1").style.opacity = easeOut((t - 0.4) / 0.4).toFixed(3);
+      document.getElementById("s7-c2").style.opacity = "0";
+    } else {
+      const rt = t - cut;
+      lob.style.opacity = "0";
+      play.style.opacity = "1";
+      if (rt < 0.16) {
+        flash.style.background = "rgba(0, 240, 255, 0.24)";
+        flash.style.opacity = (1 - rt / 0.16).toFixed(3);
+      }
+      play.style.transform = `scale(${lerp(1.02, 1.10, easeInOut(rt / (dur - cut))).toFixed(4)})`;
+      document.getElementById("s7-bar-status").textContent = "LIVE MATCH · 60Hz · P95 17.67ms";
+      document.getElementById("s7-c1").style.opacity = "1";
+      document.getElementById("s7-c2").style.opacity = easeOut((rt - 0.55) / 0.45).toFixed(3);
+    }
+  }
+
+  // ============ SCENE 08: Q4 SIDEPILOT ============
+  else if (id === "08_q4") {
+    const flipAt = 4.6;
+    const card = document.getElementById("s8-flip-card");
+    const stageBox = document.getElementById("s8-flip-stage");
+    const web = document.getElementById("s8-img-web");
+    web.style.transform = `scale(${lerp(1.08, 1.16, easeInOut(t / dur)).toFixed(4)})`;
+    const fp = easeInOut((t - flipAt) / 0.65);
+    card.style.transform = `rotateY(${(fp * 180).toFixed(2)}deg)`;
+    if (fp < 0.5) {
+      stageBox.style.borderLeftColor = "rgba(0, 240, 255, 0.45)";
+      document.getElementById("s8-c1").className = "info-card active-cyan";
+      document.getElementById("s8-c2").className = "info-card";
+    } else {
+      ga.style.background = "rgba(239, 68, 68, 0.16)";
+      stageBox.style.borderLeftColor = "rgba(239, 68, 68, 0.85)";
+      document.getElementById("s8-c1").className = "info-card";
+      document.getElementById("s8-c2").className = "info-card active-red";
+    }
+  }
+
+  // ============ SCENE 09: Q7 SHIPGATE MCP (CLIMAX) ============
+  else if (id === "09_q7") {
+    const flipAt = flipLocal || 9.4;
+    const sweepDur = 0.65;
+    const frame = document.getElementById("s9-frame");
+    const greenLayer = document.getElementById("s9-green-layer");
+    const laser = document.getElementById("q7-laser");
+    const imgR = document.getElementById("s9-img-red");
+    const imgG = document.getElementById("s9-img-green");
+
+    if (t < flipAt) {
+      ga.style.background = "rgba(239, 68, 68, 0.22)";
+      gb.style.background = "rgba(245, 158, 11, 0.10)";
+      frame.className = "device-frame crimson";
+      greenLayer.style.clipPath = "inset(0 100% 0 0)";
+      laser.style.display = "none";
+      const sc = lerp(1.0, 1.12, easeInOut(t / flipAt));
+      const tx = lerp(0, -18, easeInOut(t / flipAt));
+      imgR.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sc.toFixed(4)})`;
+      document.getElementById("s9-bar-title").textContent = "ShipGate MCP · ToolBox MCP (v1 带病靶场) · 1 PASS / 9 FAIL";
+      document.getElementById("s9-bar-status").textContent = "BLOCKED · 1.40 / 5.0";
+      document.getElementById("s9-bar-status").style.color = "#F87171";
+      setHud("09_q7", [["v1 BLOCKED · 1.40 / 5.0", "red"], ["1 PASS / 9 FAIL", "red"]]);
+      document.getElementById("s9-c1").className = "info-card" + (t < 3.6 ? " active-cyan" : "");
+      document.getElementById("s9-c2").className = "info-card" + (t >= 3.6 ? " active-red" : "");
+      document.getElementById("s9-c3").className = "info-card";
+    } else {
+      const rt = t - flipAt;
+      const sp = easeInOut(rt / sweepDur);
+      const rightPct = (1 - sp) * 100;
+      greenLayer.style.clipPath = `inset(0 ${rightPct.toFixed(2)}% 0 0)`;
+      if (sp < 0.99) {
+        laser.style.display = "block";
+        laser.style.left = `${(sp * 100).toFixed(2)}%`;
+      } else {
+        laser.style.display = "none";
+      }
+      if (rt < 0.25) {
+        flash.style.background = "rgba(16, 185, 129, 0.25)";
+        flash.style.opacity = (1 - rt / 0.25).toFixed(3);
+      }
+      ga.style.background = "rgba(0, 240, 255, 0.16)";
+      gb.style.background = "rgba(16, 185, 129, 0.25)";
+      frame.className = "device-frame emerald";
+      // Zoom smoothly into right SHIP_READY 5.00 / 5.0 + green radar after sweep completes
+      const zp = easeInOut((rt - 0.5) / 2.2);
+      const sc = lerp(1.0, 1.18, zp);
+      const tx = lerp(0, -64, zp);
+      const ty = lerp(0, 30, zp);
+      imgG.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      document.getElementById("s9-bar-title").textContent = "ShipGate MCP · ToolBox MCP (v2 加固版) · Delta Re-Verify";
+      document.getElementById("s9-bar-status").textContent = "SHIP_READY · 5.00 / 5.0 (+3.60)";
+      document.getElementById("s9-bar-status").style.color = "#34D399";
+      setHud("09_q7", [["v2 SHIP_READY · 5.00 / 5.0", "green"], ["Delta +3.60 · 9 项翻绿", "cyan"]]);
+      document.getElementById("s9-c1").className = "info-card";
+      document.getElementById("s9-c2").className = "info-card";
+      document.getElementById("s9-c3").className = "info-card active-green";
+    }
+  }
+
+  // ============ SCENE 10: OUTRO ============
+  else if (id === "10_outro") {
+    const wall = document.getElementById("s10-wall");
+    const mf = document.getElementById("manifesto-overlay");
+    const mfStart = 8.4;
+
+    // Staggered 7-card glide-in
+    for (let i = 0; i < 7; i++) {
+      const card = document.getElementById(`wc-${i}`);
+      const cp = easeOut((t - i * 0.14) / 0.55);
+      card.style.opacity = cp.toFixed(3);
+      card.style.transform = `translateY(${lerp(36, 0, cp).toFixed(1)}px) scale(${lerp(0.94, 1.0, cp).toFixed(4)})`;
+    }
+    // Count-up KPIs
+    const kp = easeOut(t / 1.6);
+    document.getElementById("oc-1").textContent = `${Math.max(1, Math.round(lerp(1, 7, kp)))}`;
+    document.getElementById("oc-2").textContent = `${lerp(3.0, 4.11, kp).toFixed(2)} / 5.0`;
+    document.getElementById("oc-3").textContent = `${Math.round(lerp(27, 183, kp))}+`;
+    document.getElementById("oc-4").textContent = `${Math.round(lerp(30, 240, kp))}+`;
+
+    if (t < mfStart) {
+      wall.style.opacity = "1";
+      wall.style.filter = "none";
+      wall.style.transform = `scale(${lerp(1.0, 1.02, easeInOut(t / mfStart)).toFixed(4)})`;
+      mf.style.opacity = "0";
+    } else {
+      const mp = easeInOut((t - mfStart) / 1.1);
+      wall.style.opacity = lerp(1.0, 0.11, mp).toFixed(3);
+      wall.style.filter = `blur(${(mp * 6).toFixed(1)}px)`;
+      wall.style.transform = `scale(${lerp(1.02, 0.96, mp).toFixed(4)})`;
+      mf.style.opacity = mp.toFixed(3);
+      mf.style.transform = `translateY(${lerp(24, 0, mp).toFixed(1)}px)`;
+      document.getElementById("top-hud").style.opacity = lerp(1.0, 0.25, mp).toFixed(3);
+    }
+  }
+};
+</script>
+</body>
+</html>

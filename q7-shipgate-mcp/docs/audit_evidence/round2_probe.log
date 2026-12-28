@@ -1,0 +1,27 @@
+Round-2 independent probes; HEAD=2760951
+[PASS] subprocess env + teardown both target env whitelists exact; PID/tempdir removed
+[FAIL] capability score boundaries AssertionError {'overall': 5.0, 'executed_score': 5.0, 'gate_verdict': 'SHIP_READY', 'pass_count': 9, 'fail_count': 0, 'timeout_count': 0, 'untested_count': 3, 'not_applicable_count': 3, 'unverified_count': 0, 'executed_count': 9, 'total_count': 12, 'coverage_ratio': 0.75, 'profile_coverage_ratio': 1.0, 'capability_profile': {'profile_name': 'builtin_auth_gateway', 'applicable_total': 9, 'executed_applicable': 9, 'not_applicable_count': 3, 'unverified_count': 0, 'profile_coverage_ratio': 1.0}, 'dimensions': [{'key': 'D1_protocol', 'label': '协议契约', 'score': 5.0, 'passed': 2, 'executed': 2, 'not_applicable': 0, 'unverified': 0, 'total': 2}, {'key': 'D2_parsing', 'label': '安全解析', 'score': 5.0, 'passed': 2, 'executed': 2, 'not_applicable': 0, 'unverified': 0, 'total': 2}, {'key': 'D3_fs_input', 'label': '输入与沙箱', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 2, 'unverified': 0, 'total': 3}, {'key': 'D4_auth_origin', 'label': '鉴权与来源', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 0, 'unverified': 0, 'total': 1}, {'key': 'D5_resilience', 'label': '并发与大包', 'score': 5.0, 'passed': 2, 'executed': 2, 'not_applicable': 0, 'unverified': 0, 'total': 2}, {'key': 'D6_hygiene', 'label': '进程与诚实', 'score': 5.0, 'passed': 1, 'executed': 1, 'not_applicable': 1, 'unverified': 0, 'total': 2}]}
+[FAIL] per-probe applicability matches profile summary AssertionError {'target': 'toolbox', 'probe_not_applicable': 0, 'score_not_applicable': 2, 'untested': [('P09_ORIGIN_HOST_AUTH', 'applicable'), ('P10_ASYNC_REPLAY_RACE', 'applicable')]}
+[PASS] queue saturation mixed sync/async and recovery 4 queued -> async 429; sync 200 without consuming pending budget; SSE -> new 201
+[PASS] real concurrent Singleflight + rapid cached repeat 5 real concurrent reviews -> 1 model call; repeat cached; scores/probes byte-equivalent JSON
+[PASS] real error path retries + immutable deterministic evidence real missing-key errors all 502; concurrent batch invocation count=1 (instant errors may finish before peers); repeat retries, deterministic data unchanged
+[PASS] chunked valid_multi_ext_trailer ok=True error=None
+[PASS] chunked bad_trailer_no_colon ok=False error=Malformed chunked response: malformed chunk trailer header
+[PASS] chunked plus_size ok=False error=Malformed chunked response: invalid hex chunk size
+[PASS] chunked empty_size ok=False error=Malformed chunked response: invalid hex chunk size
+[FAIL] chunked space_size AssertionError {'frame': 'space_size', 'ok': True, 'error': None, 'body': 'hello'}
+[FAIL] chunked empty_trailer_name AssertionError {'frame': 'empty_trailer_name', 'ok': True, 'error': None, 'body': '{"error": "invalid request"}'}
+[PASS] static broken_python PARSE_ERROR / parse_error_unrecognized
+[PASS] static valid_python CLEAN_STATIC / python_ast_ok
+[PASS] static valid_js CLEAN_STATIC / js_ts_regex_only
+[PASS] static valid_ts CLEAN_STATIC / js_ts_regex_only
+[PASS] static comments_only CLEAN_STATIC / python_ast_ok
+[PASS] static broken_python_os_system BLOCKED / parse_error_unrecognized
+[FAIL] static broken_python_js_comment AssertionError {'name': 'broken_python_js_comment', 'expected': 'PARSE_ERROR', 'actual': {'mode': 'static_only_no_execution', 'executed': False, 'ast_parsed_python': False, 'parse_status': 'js_ts_regex_only', 'line_count': 2, 'p0_count': 0, 'p1_count': 0, 'verdict': 'CLEAN_STATIC', 'findings': [], 'honest_boundary': '本模式仅做纯文本 AST/正则静态预检，绝不执行（exec/eval）用户提交的代码；不可解析或语法损坏片段将标记为 PARSE_ERROR 而非 CLEAN_STATIC；静态通过亦不代表运行态无 500、并发竞态或进程泄漏。'}}
+LIVE_TTL_WAIT remaining=102.25s
+LIVE_STALE_STREAM {'before': 'queued', 'after': 'completed', 'error': None}
+LIVE_EXPIRED_BEFORE_STREAM {'status': 'expired', 'report_http': 409}
+LIVE_EXPIRED_AFTER_STREAM {'status': 'completed', 'error': 'Queued run expired before SSE stream started.', 'verdict': 'SHIP_READY'}
+[FAIL] queued TTL terminal-state enforcement AssertionError TTL not enforced at GET/stream; expired -> completed resurrection observed
+BASELINE_362c2ce {"space_size": null, "empty_trailer_name": null, "broken_comment": "CLEAN_STATIC"}
+BASELINE_TTL_WAIT_START run_c02281ab592b

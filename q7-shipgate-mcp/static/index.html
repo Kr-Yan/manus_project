@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipGate MCP — 上线前红蓝对抗门禁闸</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230ea5e9'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='800' font-size='14' fill='%2306101b'%3ESG%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SG</div>
+      <div>
+        <div class="brand-title">ShipGate MCP</div>
+        <div class="brand-sub">MCP Server &amp; Agent 工具上线前红蓝对抗门禁 · 零 Mock 真运行</div>
+      </div>
+    </div>
+    <nav class="step-strip" aria-label="门禁闭环步骤">
+      <span class="step active" id="step1">1. 运行红灯探针</span>
+      <span class="step-sep">→</span>
+      <span class="step" id="step2">2. 原始证据与双透镜诊断</span>
+      <span class="step-sep">→</span>
+      <span class="step" id="step3">3. 切 v2 红转绿复测</span>
+    </nav>
+    <div class="mode-tabs" role="tablist">
+      <button class="tab-btn active" data-mode="builtin" role="tab">内置真实靶场</button>
+      <button class="tab-btn" data-mode="external" role="tab">本机端点</button>
+      <button class="tab-btn" data-mode="static" role="tab">代码预检</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Control Strip -->
+    <section class="control-bar" id="panel-builtin">
+      <div class="control-group">
+        <span class="field-label">目标靶场</span>
+        <div class="seg" id="target-selector">
+          <button class="seg-btn active" data-target="toolbox">ToolBox MCP</button>
+          <button class="seg-btn" data-target="agentgate">AgentGate MCP</button>
+        </div>
+        <span class="target-hint" id="target-subtitle">文件读写与 URL 工具服务器（协议/解析/穿越/副作用/大包/进程泄漏）</span>
+      </div>
+      <div class="control-group">
+        <span class="field-label">版本</span>
+        <div class="seg" id="version-selector">
+          <button class="seg-btn active" data-version="v1">v1 带病版</button>
+          <button class="seg-btn" data-version="v2">v2 加固版</button>
+        </div>
+      </div>
+      <div class="control-actions">
+        <button class="btn btn-primary" id="btn-run-builtin">启动红灯门禁</button>
+        <button class="btn btn-delta hidden" id="btn-delta-v2">一键切 v2 · Delta 红转绿复测</button>
+      </div>
+    </section>
+
+    <section class="control-bar hidden" id="panel-external">
+      <div class="control-group grow">
+        <span class="field-label">本机回环端点</span>
+        <input id="ext-url" class="input" type="text" placeholder="http://127.0.0.1:9001/mcp" value="http://127.0.0.1:9001/mcp" />
+        <input id="ext-token" class="input input-sm" type="password" placeholder="可选 Bearer Token" />
+      </div>
+      <div class="control-actions">
+        <button class="btn btn-primary" id="btn-run-external">探测本机端点</button>
+      </div>
+      <div class="policy-note">仅允许回环地址 (127.0.0.1 / localhost / ::1)，禁止重定向与公网/元数据 IP，且绝不终止用户自有进程。</div>
+    </section>
+
+    <section class="control-bar hidden" id="panel-static">
+      <div class="static-wrap">
+        <div class="static-head">
+          <span class="field-label">粘贴 MCP 工具代码片段（纯文本 AST/正则静态预检，绝不执行 exec/eval）</span>
+          <div class="control-actions">
+            <button class="btn btn-ghost" id="btn-load-sample">填入示例</button>
+            <button class="btn btn-primary" id="btn-run-static">执行静态预检</button>
+          </div>
+        </div>
+        <textarea id="static-code" class="code-area" rows="5" placeholder="粘贴 Python / JS MCP Server 工具代码片段..."></textarea>
+        <div id="static-result" class="static-result hidden"></div>
+      </div>
+    </section>
+
+    <!-- Status Banner (Error / Disconnected / Running) -->
+    <div id="status-banner" class="banner hidden" role="status">
+      <div class="banner-text" id="status-banner-text"></div>
+      <button class="btn btn-ghost btn-xs hidden" id="btn-retry-run">重新运行</button>
+    </div>
+
+    <!-- Main 2-Column Workbench -->
+    <div class="workbench">
+      <!-- Left: Deterministic Probe Evidence Stream -->
+      <section class="panel panel-probes">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">确定性红灯探针证据流</h2>
+            <div class="panel-meta" id="run-meta">尚未运行 · 点击上方「启动红灯门禁」真实拉起目标子进程</div>
+          </div>
+          <div class="panel-tools">
+            <button class="chip active" id="filter-all">全部</button>
+            <button class="chip" id="filter-fail">仅看 FAIL</button>
+          </div>
+        </div>
+
+        <div id="teardown-strip" class="teardown-strip hidden"></div>
+
+        <div id="probe-empty" class="empty-state">
+          <div class="empty-title">准备就绪：等待启动零 Mock 真运行门禁</div>
+          <p class="empty-desc">
+            默认目标为 <strong>ToolBox MCP (v1 带病版)</strong>。点击「启动红灯门禁」后，ShipGate 将在隔离沙箱与独立进程组中拉起真实 HTTP JSON-RPC MCP 服务，流式发射 12 项边界、解析、穿越、并发与进程树探针，并产出逐条原始证据。
+          </p>
+          <div class="empty-pills">
+            <span>I1 校验先于副作用</span>
+            <span>I2 防 500 &amp; 精确边界</span>
+            <span>I3 极值/大包/并发</span>
+            <span>I4 PGID 进程零泄漏</span>
+            <span>I5 诚实安全边界</span>
+          </div>
+        </div>
+
+        <div id="probe-list" class="probe-list hidden"></div>
+      </section>
+
+      <!-- Right: Verdict + Compact 6-Dim Radar + Dual-Lens AI Review -->
+      <aside class="panel-side">
+        <!-- Verdict & Radar Summary Card -->
+        <section class="panel card-summary">
+          <div class="summary-top">
+            <div>
+              <div class="verdict-label">确定性门禁判定</div>
+              <div class="verdict-row">
+                <span id="verdict-badge" class="verdict-badge idle">IDLE</span>
+                <span id="score-display" class="score-num">—</span>
+              </div>
+              <div id="coverage-line" class="coverage-line hidden"></div>
+              <div id="delta-headline" class="delta-headline hidden"></div>
+            </div>
+            <div class="radar-box">
+              <svg id="radar-svg" viewBox="0 0 220 200" width="210" height="190" aria-label="六维客观评分雷达图"></svg>
+            </div>
+          </div>
+          <div class="counter-grid">
+            <div class="counter c-pass"><span id="cnt-pass">0</span><small>PASS</small></div>
+            <div class="counter c-fail"><span id="cnt-fail">0</span><small>FAIL</small></div>
+            <div class="counter c-warn"><span id="cnt-timeout">0</span><small>TIMEOUT</small></div>
+            <div class="counter c-muted"><span id="cnt-untested">0</span><small>UNTESTED</small></div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-secondary" id="btn-llm-review" disabled>gpt-6-luna 双透镜诊断</button>
+            <button class="btn btn-ghost" id="btn-export-md" disabled>导出 Markdown 报告</button>
+          </div>
+        </section>
+
+        <!-- Dual-Lens LLM Diagnosis & Fix Pack -->
+        <section class="panel card-review">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">双专家透镜评审 &amp; 修复指令包</h2>
+              <div class="panel-meta">确定性探针拥有一票否决权 · LLM 仅负责归因与修复指令</div>
+            </div>
+            <span id="llm-badge" class="pill-muted">待触发</span>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab active" data-subtab="lens-a">透镜 A · 系统安全</button>
+            <button class="subtab" data-subtab="lens-b">透镜 B · 契约体验</button>
+            <button class="subtab" data-subtab="fix-pack">修复指令包</button>
+          </div>
+
+          <div id="review-empty" class="review-placeholder">
+            完成一次门禁探测后，点击上方「gpt-6-luna 双透镜诊断」即可基于真实失败证据与脱敏源码生成深度归因和一键可复制的 Builder 修复指令。
+          </div>
+
+          <div id="review-loading" class="review-placeholder hidden">
+            <div class="spinner"></div>
+            <span>正在调用 <code>gpt-6-luna</code> 执行双专家透镜单次结构化评审（输入已脱敏并加数据围栏）…</span>
+          </div>
+
+          <div id="review-error" class="review-error hidden"></div>
+
+          <div id="review-content" class="review-content hidden">
+            <div id="pane-lens-a" class="review-pane"></div>
+            <div id="pane-lens-b" class="review-pane hidden"></div>
+            <div id="pane-fix-pack" class="review-pane hidden">
+              <div class="copy-bar">
+                <span class="field-label">可直接交给 Builder Agent 执行红转绿精修</span>
+                <button class="btn btn-ghost btn-xs" id="btn-copy-fix">复制指令包</button>
+              </div>
+              <pre id="fix-pack-pre" class="code-pre"></pre>
+            </div>
+          </div>
+        </section>
+
+        <footer class="honest-footer">
+          <strong>诚实能力边界声明：</strong>ShipGate MCP 对目标执行 12 项已知协议、解析、沙箱、鉴权、并发与进程卫生探针；全部通过代表通过已知红线基线，不构成“绝对安全”或零漏洞保证。
+        </footer>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
