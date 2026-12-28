@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SidePilot — Browser Agent</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">SidePilot</span>
+          <span id="status-pill" class="status-pill status-idle">Idle</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-new-run" class="icon-btn" type="button" title="New task" aria-label="New task">
+            New
+          </button>
+          <button id="btn-settings" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+            Settings
+          </button>
+        </div>
+      </header>
+
+      <section id="context-bar" class="context-bar" aria-label="Active page context">
+        <div class="context-meta">
+          <div id="tab-title" class="tab-title">Checking active tab…</div>
+          <div id="tab-host" class="tab-host">—</div>
+        </div>
+        <span id="tab-badge" class="tab-badge badge-neutral">Checking</span>
+      </section>
+
+      <div id="reconnect-banner" class="banner banner-warn hidden" role="status">
+        <span>Background connection interrupted.</span>
+        <button id="btn-reconnect" class="btn-link" type="button">Reconnect</button>
+      </div>
+
+      <main id="workspace" class="workspace">
+        <!-- Settings / First-run inline configuration card -->
+        <section id="settings-panel" class="card settings-card hidden" aria-label="Configuration">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Model &amp; Privacy Settings</h2>
+              <p class="card-subtitle">Configure an OpenAI-compatible API endpoint. Requests run strictly from the background service worker.</p>
+            </div>
+            <button id="btn-close-settings" class="btn-link hidden" type="button">Close</button>
+          </div>
+
+          <form id="settings-form" class="settings-form" novalidate>
+            <label class="field">
+              <span class="field-label">API Base URL</span>
+              <input id="cfg-base-url" type="url" required placeholder="https://api.openai.com/v1" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">
+                API Key
+                <span id="cfg-key-status" class="field-hint"></span>
+              </span>
+              <input id="cfg-api-key" type="password" placeholder="sk-..." autocomplete="off" />
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">Model ID</span>
+                <input id="cfg-model" type="text" required placeholder="gpt-6-luna" autocomplete="off" />
+              </label>
+              <label class="field field-narrow">
+                <span class="field-label">Max Steps</span>
+                <input id="cfg-max-steps" type="number" min="1" max="20" value="12" required />
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Key Storage Policy</span>
+              <div class="segmented" role="radiogroup" aria-label="API key storage mode">
+                <button id="seg-session" class="seg-btn active" type="button" data-mode="session">
+                  Session-only
+                </button>
+                <button id="seg-local" class="seg-btn" type="button" data-mode="local">
+                  Local device
+                </button>
+              </div>
+              <span id="storage-mode-note" class="field-note">
+                Cleared automatically when Chrome closes (recommended).
+              </span>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Blocked Domains (comma-separated)</span>
+              <input id="cfg-blocked-domains" type="text" placeholder="bank.example.com, internal.corp" autocomplete="off" />
+            </label>
+
+            <label class="checkbox-row">
+              <input id="cfg-confirm-medium" type="checkbox" />
+              <span>Also ask before medium-risk clicks and form fills (high-risk submits always ask)</span>
+            </label>
+
+            <div id="settings-feedback" class="inline-feedback hidden" role="status"></div>
+
+            <div class="btn-row">
+              <button id="btn-test-conn" class="btn btn-secondary" type="button">Test Connection</button>
+              <button id="btn-save-settings" class="btn btn-primary" type="submit">Save Settings</button>
+            </div>
+            <div class="btn-row-sub">
+              <button id="btn-clear-key" class="btn-link danger-text hidden" type="button">Remove stored API key</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Idle welcome view -->
+        <section id="idle-view" class="idle-view hidden">
+          <div class="card hero-card">
+            <h1 class="hero-title">Control this page with natural language</h1>
+            <p class="hero-desc">
+              SidePilot inspects a redacted page snapshot, shows its plan first, highlights each target element live, and pauses for your approval on high-risk actions.
+            </p>
+            <div class="chips-label">Try a multi-step task</div>
+            <div class="chip-list" id="quick-chips">
+              <button class="chip" type="button" data-prompt="Read this page, find key sections or items, and summarize them clearly.">
+                Summarize &amp; inspect page
+              </button>
+              <button class="chip" type="button" data-prompt="Scroll down to locate the form, fill in the visible fields, and stop for approval before submitting.">
+                Scroll, fill form &amp; gate submit
+              </button>
+              <button class="chip" type="button" data-prompt="List open tabs, check what information is on the other tab, and report back.">
+                Inspect &amp; coordinate tabs
+              </button>
+            </div>
+          </div>
+
+          <div class="privacy-strip">
+            <strong>Safety &amp; Privacy:</strong> Password, token &amp; card inputs are redacted locally; cookies/localStorage are never read; submits and cross-origin jumps require approval.
+          </div>
+        </section>
+
+        <!-- Restricted tab warning -->
+        <section id="restricted-view" class="card banner-card hidden">
+          <div class="banner-card-title">Page restricted</div>
+          <p id="restricted-reason" class="banner-card-text">
+            Chrome internal pages and blocked domains cannot be inspected or automated.
+          </p>
+        </section>
+
+        <!-- Active / finished run view -->
+        <section id="run-view" class="run-view hidden">
+          <div class="card prompt-card">
+            <div class="prompt-header">
+              <span class="section-kicker">Current Task</span>
+              <span id="run-meta" class="run-meta">Step 0 / 12</span>
+            </div>
+            <div id="run-prompt-text" class="prompt-text"></div>
+          </div>
+
+          <!-- Plan Preview -->
+          <div id="plan-card" class="card hidden">
+            <div class="section-header">
+              <span class="section-kicker">Plan Preview</span>
+              <span class="section-hint">What Agent prepares to do</span>
+            </div>
+            <ol id="plan-list" class="plan-list"></ol>
+          </div>
+
+          <!-- High-risk Human Confirmation Card -->
+          <div id="approval-card" class="card approval-card hidden" role="alertdialog" aria-labelledby="approval-title">
+            <div class="approval-badge">Human Approval Required</div>
+            <h3 id="approval-title" class="approval-title">Confirm high-risk action</h3>
+            <p id="approval-reason" class="approval-reason"></p>
+            <dl class="approval-details">
+              <div>
+                <dt>Action</dt>
+                <dd id="approval-action"></dd>
+              </div>
+              <div>
+                <dt>Target</dt>
+                <dd id="approval-target"></dd>
+              </div>
+              <div>
+                <dt>Host</dt>
+                <dd id="approval-host"></dd>
+              </div>
+            </dl>
+            <div class="btn-row">
+              <button id="btn-approve" class="btn btn-primary" type="button">Approve &amp; Continue</button>
+              <button id="btn-reject" class="btn btn-danger-outline" type="button">Reject &amp; Stop</button>
+            </div>
+          </div>
+
+          <!-- Outcome / Error Card -->
+          <div id="outcome-card" class="card outcome-card hidden">
+            <div class="section-header">
+              <span id="outcome-kicker" class="section-kicker">Result</span>
+              <button id="btn-copy-trace" class="btn-link" type="button">Copy trace</button>
+            </div>
+            <div id="outcome-body" class="outcome-body"></div>
+            <div id="outcome-actions" class="btn-row outcome-actions hidden">
+              <button id="btn-retry" class="btn btn-primary" type="button">Retry Task</button>
+              <button id="btn-open-settings-err" class="btn btn-secondary" type="button">Check Settings</button>
+            </div>
+          </div>
+
+          <!-- Live Step Timeline -->
+          <div id="steps-card" class="card hidden">
+            <div class="section-header">
+              <span class="section-kicker">Live Execution</span>
+              <span id="steps-count" class="section-hint">0 steps</span>
+            </div>
+            <div id="steps-list" class="steps-list"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="composer">
+        <div id="composer-error" class="composer-error hidden" role="alert"></div>
+        <div class="composer-box">
+          <textarea
+            id="prompt-input"
+            rows="2"
+            maxlength="4000"
+            placeholder="Tell SidePilot what to do on this page…"
+            aria-label="Task instruction"
+          ></textarea>
+          <div class="composer-actions">
+            <span id="char-count" class="char-count">0 / 4000</span>
+            <button id="btn-stop" class="btn btn-danger hidden" type="button">Stop</button>
+            <button id="btn-run" class="btn btn-primary" type="button">Run</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

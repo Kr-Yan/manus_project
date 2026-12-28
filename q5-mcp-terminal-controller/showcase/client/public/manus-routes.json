@@ -1,0 +1,8 @@
+{
+  "routes": [
+    { "path": "/", "title": "Overview & PTY Playground" },
+    { "path": "/tools", "title": "MCP Tool Schemas & Error Contract" },
+    { "path": "/audit", "title": "4-Round Audit & 24-Test Evidence" },
+    { "path": "/interview", "title": "Client Setup & Interview Talk Track" }
+  ]
+}

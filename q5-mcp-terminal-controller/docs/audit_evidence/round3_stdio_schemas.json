@@ -1,0 +1,345 @@
+{
+  "terminal_create_session": {
+    "properties": {
+      "cwd": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Working directory inside the configured workspace root (defaults to workspace root)."
+      },
+      "shell": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "POSIX shell executable path or name (defaults to server default_shell, e.g. /bin/bash)."
+      },
+      "command": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional non-empty direct command to run in the PTY; omit for interactive shell mode."
+      },
+      "env": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional extra environment variables (keys must match ^[A-Za-z_][A-Za-z0-9_]*$)."
+      },
+      "cols": {
+        "default": 120,
+        "description": "Initial terminal width in columns (20..300).",
+        "maximum": 300,
+        "minimum": 20,
+        "type": "integer"
+      },
+      "rows": {
+        "default": 36,
+        "description": "Initial terminal height in rows (5..120).",
+        "maximum": 120,
+        "minimum": 5,
+        "type": "integer"
+      },
+      "idle_timeout_sec": {
+        "anyOf": [
+          {
+            "maximum": 3600.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Session idle timeout in seconds (1..3600)."
+      },
+      "max_lifetime_sec": {
+        "anyOf": [
+          {
+            "maximum": 14400.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Maximum total session lifetime in seconds (1..14400)."
+      },
+      "label": {
+        "anyOf": [
+          {
+            "maxLength": 120,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional human-readable label for identifying the session."
+      }
+    },
+    "type": "object"
+  },
+  "terminal_run_command": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID returned by terminal_create_session.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "command": {
+        "description": "Non-empty command line to execute (sent with Enter/CR).",
+        "minLength": 1,
+        "type": "string"
+      },
+      "wait_ms": {
+        "default": 2000,
+        "description": "Maximum wait duration in milliseconds (0..10000).",
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "settle_ms": {
+        "default": 200,
+        "description": "Quiet settle window in milliseconds after output arrives (0..10000).",
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "max_bytes": {
+        "default": 16384,
+        "description": "Maximum UTF-8 bytes returned (4..65536).",
+        "maximum": 65536,
+        "minimum": 4,
+        "type": "integer"
+      },
+      "strip_ansi": {
+        "default": true,
+        "description": "Strip ANSI/OSC escape sequences and collapse CR progress bars.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "session_id",
+      "command"
+    ],
+    "type": "object"
+  },
+  "terminal_write": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "data": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Raw UTF-8 text to write to the PTY stdin."
+      },
+      "special_key": {
+        "anyOf": [
+          {
+            "enum": [
+              "BACKSPACE",
+              "CTRL_A",
+              "CTRL_C",
+              "CTRL_D",
+              "CTRL_E",
+              "CTRL_L",
+              "CTRL_U",
+              "CTRL_Z",
+              "DOWN",
+              "END",
+              "ENTER",
+              "ESC",
+              "HOME",
+              "LEFT",
+              "RIGHT",
+              "SPACE",
+              "TAB",
+              "UP"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional control or navigation key to send to the PTY. Accepts canonical uppercase names (case/hyphen normalized)."
+      },
+      "append_newline": {
+        "default": false,
+        "description": "Append CR (Enter) after `data`.",
+        "type": "boolean"
+      },
+      "sensitive": {
+        "default": false,
+        "description": "When true, audit logs explicitly redact the write payload.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "session_id"
+    ],
+    "type": "object"
+  },
+  "terminal_read": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Monotonic byte offset to read from (>= 0); omit to continue from default cursor."
+      },
+      "wait_ms": {
+        "default": 0,
+        "description": "Bounded long-poll duration in milliseconds (0..10000).",
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "max_bytes": {
+        "default": 16384,
+        "description": "Maximum UTF-8 bytes returned (4..65536).",
+        "maximum": 65536,
+        "minimum": 4,
+        "type": "integer"
+      },
+      "strip_ansi": {
+        "default": true,
+        "description": "Strip ANSI/OSC escape sequences and collapse CR progress bars.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "session_id"
+    ],
+    "type": "object"
+  },
+  "terminal_get_status": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID.",
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "session_id"
+    ],
+    "type": "object"
+  },
+  "terminal_list_sessions": {
+    "properties": {
+      "include_closed": {
+        "default": true,
+        "description": "Include recently closed sessions retained for post-exit reads.",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "terminal_terminate_session": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "force": {
+        "default": false,
+        "description": "Send immediate SIGKILL instead of graceful SIGINT -> SIGTERM -> SIGKILL.",
+        "type": "boolean"
+      },
+      "remove": {
+        "default": false,
+        "description": "Also purge retained ring buffer output immediately after termination.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "session_id"
+    ],
+    "type": "object"
+  },
+  "terminal_resize": {
+    "properties": {
+      "session_id": {
+        "description": "Target terminal session ID.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "cols": {
+        "description": "New terminal width in columns (20..300).",
+        "maximum": 300,
+        "minimum": 20,
+        "type": "integer"
+      },
+      "rows": {
+        "description": "New terminal height in rows (5..120).",
+        "maximum": 120,
+        "minimum": 5,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "session_id",
+      "cols",
+      "rows"
+    ],
+    "type": "object"
+  }
+}

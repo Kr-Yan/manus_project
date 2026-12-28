@@ -1,0 +1,709 @@
+{
+  "stdio": [
+    {
+      "case": "create",
+      "args": {},
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "label": null,
+        "status": "running",
+        "mode": "shell",
+        "shell": "/bin/bash",
+        "command": null,
+        "cwd": "/tmp/round3_w0vlia9j",
+        "pid": 27632,
+        "pgid": 27632,
+        "sid": 27632,
+        "cleanup_complete": null,
+        "exit_code": null,
+        "cols": 120,
+        "rows": 36,
+        "created_at": 1798442395.787,
+        "ended_at": null,
+        "uptime_sec": 0.209,
+        "idle_sec": 0.06,
+        "idle_timeout_sec": 600.0,
+        "max_lifetime_sec": 3600.0,
+        "total_bytes": 122,
+        "buffered_bytes": 122,
+        "buffer_capacity_bytes": 1048576,
+        "last_read_cursor": 0,
+        "unread_bytes": 122,
+        "truncated_ever": false,
+        "total_evicted_bytes": 0,
+        "termination_reason": null
+      },
+      "content_equal": true
+    },
+    {
+      "case": "extra_read",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "unexpected": 123
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "status": "running",
+        "exit_code": null,
+        "output": "ubuntu@30f6649dbad9:/tmp/round3_w0vlia9j$ ",
+        "raw_bytes_read": 122,
+        "start_cursor": 0,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "negative_cursor",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "cursor": -1
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_read: cursor: Input should be greater than or equal to 0",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "cursor"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "integer_key",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "special_key": 123
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_write: special_key: Input should be 'BACKSPACE', 'CTRL_A', 'CTRL_C', 'CTRL_D', 'CTRL_E', 'CTRL_L', 'CTRL_U', 'CTRL_Z', 'DOWN', 'END', 'ENTER', 'ESC', 'HOME', 'LEFT', 'RIGHT', 'SPACE', 'TAB' or 'UP'",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "special_key"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "no_write_payload",
+      "args": {
+        "session_id": "term_b10962a01235"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Either 'data' or 'special_key' must be provided.",
+        "hint": "Valid special keys: BACKSPACE, CTRL_A, CTRL_C, CTRL_D, CTRL_E, CTRL_L, CTRL_U, CTRL_Z, DOWN, END, ENTER, ESC, HOME, LEFT, RIGHT, SPACE, TAB, UP"
+      },
+      "content_equal": true
+    },
+    {
+      "case": "bool_cols",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "cols": true,
+        "rows": 30
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_resize: cols: Input should be greater than or equal to 20",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "cols"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "null_wait",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "wait_ms": null
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_read: wait_ms: Input should be a valid integer",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "wait_ms"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "bool_wait",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "wait_ms": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "status": "running",
+        "exit_code": null,
+        "output": "",
+        "raw_bytes_read": 0,
+        "start_cursor": 122,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "string_wait",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "wait_ms": "0"
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "status": "running",
+        "exit_code": null,
+        "output": "",
+        "raw_bytes_read": 0,
+        "start_cursor": 122,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "unknown_tool",
+      "args": {},
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "UNKNOWN_TOOL",
+        "message": "Unknown tool: missing_terminal_tool",
+        "hint": "Call tools/list to inspect available terminal tools."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "domain_no_hint",
+      "args": {
+        "command": "   "
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "command must be a non-empty string without NUL bytes; omit command for interactive shell mode.",
+        "hint": "Check the tool JSON Schema, parameter bounds, and session status before retrying."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "empty_shell",
+      "args": {
+        "shell": ""
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_create_session: shell: String should have at least 1 character",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "shell"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "nul_cwd",
+      "args": {
+        "cwd": "\u0000"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "cwd must not contain NUL bytes.",
+        "hint": "Check the tool JSON Schema, parameter bounds, and session status before retrying."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "missing_session",
+      "args": {
+        "session_id": "absent"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "SESSION_NOT_FOUND",
+        "message": "Terminal session 'absent' does not exist or has been purged.",
+        "hint": "Call terminal_list_sessions to inspect available session IDs, or create a new session.",
+        "details": {
+          "session_id": "absent"
+        }
+      },
+      "content_equal": true
+    },
+    {
+      "case": "extra_run",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "command": "echo EXTRA_EXECUTED > extra_marker",
+        "unexpected": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "status": "running",
+        "exit_code": null,
+        "output": "echo EXTRA_EXECUTED > extra_marker\nubuntu@30f6649dbad9:/tmp/round3_w0vlia9j$ ",
+        "raw_bytes_read": 167,
+        "start_cursor": 122,
+        "next_cursor": 289,
+        "total_bytes": 289,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": true,
+        "command": "echo EXTRA_EXECUTED > extra_marker"
+      },
+      "content_equal": true
+    },
+    {
+      "case": "terminate",
+      "args": {
+        "session_id": "term_b10962a01235",
+        "force": true,
+        "remove": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_b10962a01235",
+        "label": null,
+        "status": "terminated",
+        "mode": "shell",
+        "shell": "/bin/bash",
+        "command": null,
+        "cwd": "/tmp/round3_w0vlia9j",
+        "pid": 27632,
+        "pgid": 27632,
+        "sid": 27632,
+        "cleanup_complete": true,
+        "exit_code": -9,
+        "cols": 120,
+        "rows": 36,
+        "created_at": 1798442395.787,
+        "ended_at": 1798442396.278,
+        "uptime_sec": 0.491,
+        "idle_sec": 0.0,
+        "idle_timeout_sec": 600.0,
+        "max_lifetime_sec": 3600.0,
+        "total_bytes": 289,
+        "buffered_bytes": 289,
+        "buffer_capacity_bytes": 1048576,
+        "last_read_cursor": 289,
+        "unread_bytes": 0,
+        "truncated_ever": false,
+        "total_evicted_bytes": 0,
+        "termination_reason": "terminated",
+        "removed": true
+      },
+      "content_equal": true
+    }
+  ],
+  "stdio_extra_marker_exists": true,
+  "http_auth_error": {
+    "status": 401,
+    "payload": {
+      "ok": false,
+      "error_code": "UNAUTHORIZED",
+      "message": "Missing or malformed Authorization: Bearer <token> header."
+    }
+  },
+  "http": [
+    {
+      "case": "create",
+      "args": {},
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "label": null,
+        "status": "running",
+        "mode": "shell",
+        "shell": "/bin/bash",
+        "command": null,
+        "cwd": "/tmp/round3_w0vlia9j",
+        "pid": 27763,
+        "pgid": 27763,
+        "sid": 27763,
+        "cleanup_complete": null,
+        "exit_code": null,
+        "cols": 120,
+        "rows": 36,
+        "created_at": 1798442397.741,
+        "ended_at": null,
+        "uptime_sec": 0.214,
+        "idle_sec": 0.06,
+        "idle_timeout_sec": 600.0,
+        "max_lifetime_sec": 3600.0,
+        "total_bytes": 122,
+        "buffered_bytes": 122,
+        "buffer_capacity_bytes": 1048576,
+        "last_read_cursor": 0,
+        "unread_bytes": 122,
+        "truncated_ever": false,
+        "total_evicted_bytes": 0,
+        "termination_reason": null
+      },
+      "content_equal": true
+    },
+    {
+      "case": "extra_read",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "unexpected": 123
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "status": "running",
+        "exit_code": null,
+        "output": "ubuntu@30f6649dbad9:/tmp/round3_w0vlia9j$ ",
+        "raw_bytes_read": 122,
+        "start_cursor": 0,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "negative_cursor",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "cursor": -1
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_read: cursor: Input should be greater than or equal to 0",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "cursor"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "integer_key",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "special_key": 123
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_write: special_key: Input should be 'BACKSPACE', 'CTRL_A', 'CTRL_C', 'CTRL_D', 'CTRL_E', 'CTRL_L', 'CTRL_U', 'CTRL_Z', 'DOWN', 'END', 'ENTER', 'ESC', 'HOME', 'LEFT', 'RIGHT', 'SPACE', 'TAB' or 'UP'",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "special_key"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "no_write_payload",
+      "args": {
+        "session_id": "term_9663d15fc1d2"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Either 'data' or 'special_key' must be provided.",
+        "hint": "Valid special keys: BACKSPACE, CTRL_A, CTRL_C, CTRL_D, CTRL_E, CTRL_L, CTRL_U, CTRL_Z, DOWN, END, ENTER, ESC, HOME, LEFT, RIGHT, SPACE, TAB, UP"
+      },
+      "content_equal": true
+    },
+    {
+      "case": "bool_cols",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "cols": true,
+        "rows": 30
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_resize: cols: Input should be greater than or equal to 20",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "cols"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "null_wait",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "wait_ms": null
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_read: wait_ms: Input should be a valid integer",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "wait_ms"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "bool_wait",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "wait_ms": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "status": "running",
+        "exit_code": null,
+        "output": "",
+        "raw_bytes_read": 0,
+        "start_cursor": 122,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "string_wait",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "wait_ms": "0"
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "status": "running",
+        "exit_code": null,
+        "output": "",
+        "raw_bytes_read": 0,
+        "start_cursor": 122,
+        "next_cursor": 122,
+        "total_bytes": 122,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": false
+      },
+      "content_equal": true
+    },
+    {
+      "case": "unknown_tool",
+      "args": {},
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "UNKNOWN_TOOL",
+        "message": "Unknown tool: missing_terminal_tool",
+        "hint": "Call tools/list to inspect available terminal tools."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "domain_no_hint",
+      "args": {
+        "command": "   "
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "command must be a non-empty string without NUL bytes; omit command for interactive shell mode.",
+        "hint": "Check the tool JSON Schema, parameter bounds, and session status before retrying."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "empty_shell",
+      "args": {
+        "shell": ""
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "Invalid arguments for terminal_create_session: shell: String should have at least 1 character",
+        "hint": "Check the tool JSON Schema for required fields, types, enums, and numeric bounds.",
+        "fields": [
+          "shell"
+        ]
+      },
+      "content_equal": true
+    },
+    {
+      "case": "nul_cwd",
+      "args": {
+        "cwd": "\u0000"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "INVALID_ARGUMENT",
+        "message": "cwd must not contain NUL bytes.",
+        "hint": "Check the tool JSON Schema, parameter bounds, and session status before retrying."
+      },
+      "content_equal": true
+    },
+    {
+      "case": "missing_session",
+      "args": {
+        "session_id": "absent"
+      },
+      "is_error": true,
+      "payload": {
+        "ok": false,
+        "error_code": "SESSION_NOT_FOUND",
+        "message": "Terminal session 'absent' does not exist or has been purged.",
+        "hint": "Call terminal_list_sessions to inspect available session IDs, or create a new session.",
+        "details": {
+          "session_id": "absent"
+        }
+      },
+      "content_equal": true
+    },
+    {
+      "case": "extra_run",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "command": "echo EXTRA_EXECUTED > extra_marker",
+        "unexpected": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "status": "running",
+        "exit_code": null,
+        "output": "echo EXTRA_EXECUTED > extra_marker\nubuntu@30f6649dbad9:/tmp/round3_w0vlia9j$ ",
+        "raw_bytes_read": 167,
+        "start_cursor": 122,
+        "next_cursor": 289,
+        "total_bytes": 289,
+        "unread_bytes": 0,
+        "has_more": false,
+        "truncated": false,
+        "dropped_bytes": 0,
+        "settled": true,
+        "command": "echo EXTRA_EXECUTED > extra_marker"
+      },
+      "content_equal": true
+    },
+    {
+      "case": "terminate",
+      "args": {
+        "session_id": "term_9663d15fc1d2",
+        "force": true,
+        "remove": true
+      },
+      "is_error": false,
+      "payload": {
+        "ok": true,
+        "session_id": "term_9663d15fc1d2",
+        "label": null,
+        "status": "terminated",
+        "mode": "shell",
+        "shell": "/bin/bash",
+        "command": null,
+        "cwd": "/tmp/round3_w0vlia9j",
+        "pid": 27763,
+        "pgid": 27763,
+        "sid": 27763,
+        "cleanup_complete": true,
+        "exit_code": -9,
+        "cols": 120,
+        "rows": 36,
+        "created_at": 1798442397.741,
+        "ended_at": 1798442398.236,
+        "uptime_sec": 0.495,
+        "idle_sec": 0.0,
+        "idle_timeout_sec": 600.0,
+        "max_lifetime_sec": 3600.0,
+        "total_bytes": 289,
+        "buffered_bytes": 289,
+        "buffer_capacity_bytes": 1048576,
+        "last_read_cursor": 289,
+        "unread_bytes": 0,
+        "truncated_ever": false,
+        "total_evicted_bytes": 0,
+        "termination_reason": "terminated",
+        "removed": true
+      },
+      "content_equal": true
+    }
+  ],
+  "custom_config": {
+    "schema_wait_max": 10000,
+    "actual_max_wait_ms": 50,
+    "read_wait_100": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "wait_ms must be between 0 and 50.",
+      "hint": "Check the tool JSON Schema, parameter bounds, and session status before retrying."
+    }
+  }
+}

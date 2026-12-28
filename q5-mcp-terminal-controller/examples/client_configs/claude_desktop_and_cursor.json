@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "terminal-controller": {
+      "command": "/home/ubuntu/mcp-terminal-controller/.venv/bin/mcp-terminal-server",
+      "args": [
+        "--transport",
+        "stdio",
+        "--workspace-root",
+        "/home/ubuntu/mcp-terminal-controller"
+      ]
+    }
+  }
+}

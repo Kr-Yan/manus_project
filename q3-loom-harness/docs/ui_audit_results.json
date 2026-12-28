@@ -1,0 +1,57 @@
+[
+  {
+    "test": "desktop",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "errors": []
+  },
+  {
+    "test": "install_error_feedback",
+    "shown": true
+  },
+  {
+    "test": "narrow_stage",
+    "width": 390,
+    "scrollWidth": 390,
+    "tabs": true,
+    "mainWidth": 390
+  },
+  {
+    "test": "narrow_plugins",
+    "width": 390,
+    "scrollWidth": 390
+  },
+  {
+    "test": "narrow_stage",
+    "width": 320,
+    "scrollWidth": 320,
+    "tabs": true,
+    "mainWidth": 320
+  },
+  {
+    "test": "narrow_plugins",
+    "width": 320,
+    "scrollWidth": 320
+  },
+  {
+    "test": "offline_badge",
+    "reconnecting": false
+  },
+  {
+    "test": "empty_stage",
+    "shown": true
+  },
+  {
+    "test": "empty_tasks",
+    "shown": true
+  },
+  {
+    "test": "load_failure_toast",
+    "shown": true
+  },
+  {
+    "test": "load_failure_persistent",
+    "errorVisible": false,
+    "emptyStage": true
+  }
+]

@@ -1,0 +1,399 @@
+[
+  {
+    "case": "URL_USERINFO_IPV6_CASE_CONTROL",
+    "pass": true,
+    "detail": {
+      "spoof": {
+        "allowed": false,
+        "hostname": "evil.com",
+        "origin": "https://evil.com",
+        "reason": "Domain \"evil.com\" is blocked by your privacy policy (\"evil.com\")."
+      },
+      "upper": {
+        "allowed": false,
+        "hostname": "bank.local",
+        "origin": "https://bank.local.",
+        "reason": "Domain \"bank.local\" is blocked by your privacy policy (\"bank.local\")."
+      },
+      "ipv6": true,
+      "badIpv6": false,
+      "js": "non-http"
+    }
+  },
+  {
+    "case": "IDN_UNICODE_BLOCKLIST",
+    "pass": true,
+    "detail": {
+      "allowed": false,
+      "hostname": "xn--fsqu00a.xn--0zwm56d",
+      "origin": "https://xn--fsqu00a.xn--0zwm56d",
+      "reason": "Domain \"xn--fsqu00a.xn--0zwm56d\" is blocked by your privacy policy (\"xn--fsqu00a.xn--0zwm56d\")."
+    }
+  },
+  {
+    "case": "TEXTAREA_SECRET_ALL_CHANNELS",
+    "pass": true,
+    "detail": {
+      "field": {
+        "id": "ag-1",
+        "tag": "textarea",
+        "text": "secret_notes",
+        "name": "secret_notes",
+        "value": "[REDACTED_SENSITIVE]",
+        "inViewport": true,
+        "sensitive": true,
+        "isSubmitLike": false,
+        "inForm": false
+      },
+      "textSummary": "Audit Boundary Secret notes API Key Inspect link Submit audit Show details"
+    }
+  },
+  {
+    "case": "NESTED_LABEL_SENSITIVE_REDACTION",
+    "pass": true,
+    "detail": {
+      "field": {
+        "id": "ag-2",
+        "tag": "textarea",
+        "text": "Secret notes",
+        "ariaLabel": "Secret notes",
+        "name": "nested_secret_notes",
+        "value": "[REDACTED_SENSITIVE]",
+        "inViewport": true,
+        "sensitive": true,
+        "isSubmitLike": false,
+        "inForm": false
+      },
+      "textSummary": "Audit Boundary Secret notes API Key Inspect link Submit audit Show details"
+    }
+  },
+  {
+    "case": "ARIA_LABELLEDBY_SENSITIVE_REDACTION",
+    "pass": true,
+    "detail": {
+      "field": {
+        "id": "ag-4",
+        "tag": "input",
+        "type": "text",
+        "text": "API Key",
+        "ariaLabel": "API Key",
+        "name": "indirect_key",
+        "value": "[REDACTED_SENSITIVE]",
+        "inViewport": true,
+        "sensitive": true,
+        "isSubmitLike": false,
+        "inForm": false
+      }
+    }
+  },
+  {
+    "case": "DIRECT_ARIA_LABELLEDBY_ROOT_REDACTION",
+    "pass": true,
+    "detail": {
+      "field": {
+        "id": "ag-6",
+        "tag": "input",
+        "type": "text",
+        "text": "ordinary_ref",
+        "name": "ordinary_ref",
+        "value": "ordinary_ref_val",
+        "inViewport": true,
+        "sensitive": false,
+        "isSubmitLike": false,
+        "inForm": false
+      }
+    }
+  },
+  {
+    "case": "DEEP_EGRESS_NAME_HREF_SCRUB",
+    "pass": true,
+    "detail": {
+      "link": {
+        "id": "ag-7",
+        "tag": "a",
+        "text": "Inspect link",
+        "name": "[REDACTED_SENSITIVE]",
+        "href": "http://127.0.0.1/echo?leak=[REDACTED_SENSITIVE]",
+        "inViewport": true,
+        "sensitive": false,
+        "isSubmitLike": false,
+        "inForm": false
+      }
+    }
+  },
+  {
+    "case": "OTP_CASE_HIDDEN_REDACTION",
+    "pass": true,
+    "detail": {
+      "redactedCount": 9
+    }
+  },
+  {
+    "case": "CONTENTEDITABLE_SECRET",
+    "pass": true,
+    "detail": [
+      {
+        "id": "ag-10",
+        "tag": "div",
+        "text": "Password secret",
+        "ariaLabel": "Password secret",
+        "value": "[REDACTED_SENSITIVE]",
+        "inViewport": true,
+        "sensitive": true,
+        "isSubmitLike": false,
+        "inForm": false
+      }
+    ]
+  },
+  {
+    "case": "SELECT_SECRET_OPTIONS",
+    "pass": true,
+    "detail": {
+      "id": "ag-11",
+      "tag": "select",
+      "text": "secret_token",
+      "name": "secret_token",
+      "value": "[REDACTED_SENSITIVE]",
+      "selectedText": "[REDACTED_SENSITIVE]",
+      "inViewport": true,
+      "sensitive": true,
+      "isSubmitLike": false,
+      "inForm": false
+    }
+  },
+  {
+    "case": "INVALID_SETTINGS_NO_MUTATION",
+    "pass": true,
+    "detail": {
+      "ok": false,
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "maxSteps must be an integer between 1 and 20."
+      }
+    }
+  },
+  {
+    "case": "INVALID_BLOCKED_DOMAIN_REJECTED",
+    "pass": true,
+    "detail": {
+      "ok": false,
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "Invalid blocked domain \"bad domain/path\". Use a bare hostname like example.com."
+      }
+    }
+  },
+  {
+    "case": "LOCAL_TO_SESSION_KEY_SCRUB",
+    "pass": true,
+    "detail": {
+      "localHasSecret": false,
+      "sessionHasSecret": true
+    }
+  },
+  {
+    "case": "MALFORMED_RUNTIME_MESSAGES",
+    "pass": true,
+    "detail": [
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Malformed runtime message."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_APPROVAL",
+          "message": "Malformed approval payload."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Settings payload must be an object."
+        }
+      },
+      {
+        "ok": false,
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "Unknown message type."
+        }
+      }
+    ]
+  },
+  {
+    "case": "WEB_POSTMESSAGE_EXTERNAL_NO_ACTION",
+    "pass": true,
+    "detail": {
+      "externalResult": "TypeError: Cannot read properties of undefined (reading 'sendMessage')",
+      "runUnchanged": true
+    }
+  },
+  {
+    "case": "PAGE_CONTROLLED_DUPLICATE_AGENT_ID",
+    "pass": true,
+    "detail": {
+      "duplicates": []
+    }
+  },
+  {
+    "case": "UNTARGETED_ENTER_REQUIRES_APPROVAL",
+    "pass": true,
+    "detail": {
+      "risk": {
+        "level": "high",
+        "requiresApproval": true,
+        "reason": "Pressing Enter without an explicit verified non-form target can submit the active form."
+      },
+      "actualSubmitCount": 0,
+      "executorOk": false,
+      "method": "real content executor plus original policy; not LLM selection"
+    }
+  },
+  {
+    "case": "POST_HIGHLIGHT_TOCTOU_MUTATION",
+    "pass": true,
+    "detail": {
+      "mutated": true,
+      "result": {
+        "ok": false,
+        "errorCode": "TARGET_CHANGED",
+        "summary": "Approved target (ag-13) was replaced or mutated before execution. Action aborted safely."
+      },
+      "wrongCount": 0,
+      "submitCount": 0
+    }
+  },
+  {
+    "case": "FILL_ONFOCUS_SENSITIVE_MUTATION",
+    "pass": true,
+    "detail": {
+      "result": {
+        "ok": false,
+        "errorCode": "TARGET_CHANGED",
+        "summary": "Approved target (ag-12) was replaced or mutated before execution. Action aborted safely."
+      },
+      "valueAfter": "ordinary"
+    }
+  },
+  {
+    "case": "PRESS_KEY_KEYDOWN_FORMACTION_SWAP",
+    "pass": true,
+    "detail": {
+      "result": {
+        "ok": false,
+        "errorCode": "TARGET_CHANGED",
+        "summary": "Approved target (ag-12) was replaced or mutated before execution. Action aborted safely."
+      },
+      "submitCount": 0
+    }
+  },
+  {
+    "case": "FORMACTION_SWAP_TOCTOU",
+    "pass": true,
+    "detail": {
+      "result": {
+        "ok": false,
+        "errorCode": "TARGET_CHANGED",
+        "summary": "Approved target (ag-13) was replaced or mutated before execution. Action aborted safely."
+      },
+      "submitCount": 0
+    }
+  },
+  {
+    "case": "FORGED_APPROVAL_NO_SIDE_EFFECT",
+    "pass": true,
+    "detail": {
+      "ok": false,
+      "error": {
+        "code": "INVALID_APPROVAL",
+        "message": "Approval token is invalid, expired, or already used."
+      }
+    }
+  },
+  {
+    "case": "CONSUMED_APPROVAL_REPLAY",
+    "pass": true,
+    "detail": {
+      "accepted": true,
+      "replay": {
+        "ok": false,
+        "error": {
+          "code": "INVALID_APPROVAL",
+          "message": "Approval is already being processed."
+        }
+      }
+    }
+  },
+  {
+    "case": "REAL_APPROVAL_TARGET_REPLACEMENT",
+    "pass": true,
+    "detail": {
+      "approvedOriginal": "<button> \"Submit audit\"",
+      "wrongCount": 0,
+      "accepted": true
+    }
+  },
+  {
+    "case": "CONCURRENT_START_SINGLE_ACCEPT",
+    "pass": true,
+    "detail": [
+      {
+        "ok": true,
+        "code": null,
+        "runId": "run_1798446253137_b161eb"
+      },
+      {
+        "ok": false,
+        "code": "RUN_BUSY",
+        "runId": null
+      }
+    ]
+  },
+  {
+    "case": "PANEL_360PX_AND_PAGEERROR",
+    "pass": true,
+    "detail": {
+      "pageErrors": []
+    }
+  }
+]

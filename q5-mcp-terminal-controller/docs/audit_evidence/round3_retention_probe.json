@@ -1,0 +1,56 @@
+{
+  "before_retention_purge": {
+    "ok": true,
+    "session_id": "term_9364acbe19d3",
+    "label": null,
+    "status": "exited",
+    "mode": "command",
+    "shell": "/bin/bash",
+    "command": "trap \"\" HUP; python3 -c \"import time; time.sleep(10)\" >/dev/null 2>&1 & echo CHILD=$!; exit 0",
+    "cwd": "/tmp/tmpvg37hasy",
+    "pid": 23590,
+    "pgid": 23590,
+    "sid": 23590,
+    "cleanup_complete": null,
+    "exit_code": 0,
+    "cols": 120,
+    "rows": 36,
+    "created_at": 1798442025.637,
+    "ended_at": 1798442025.643,
+    "uptime_sec": 0.006,
+    "idle_sec": 0.0,
+    "idle_timeout_sec": 600.0,
+    "max_lifetime_sec": 3600.0,
+    "total_bytes": 13,
+    "buffered_bytes": 13,
+    "buffer_capacity_bytes": 1048576,
+    "last_read_cursor": 0,
+    "unread_bytes": 13,
+    "truncated_ever": false,
+    "total_evicted_bytes": 0,
+    "termination_reason": null
+  },
+  "child_pid": 23591,
+  "child_before": [
+    "S",
+    23587,
+    23590,
+    23590,
+    505286
+  ],
+  "sessions_after_purge": {
+    "ok": true,
+    "workspace_root": "/tmp/tmpvg37hasy",
+    "active_sessions": 0,
+    "max_active_sessions": 8,
+    "closed_retained_sessions": 0,
+    "sessions": []
+  },
+  "child_after_close_all": [
+    "S",
+    23587,
+    23590,
+    23590,
+    505286
+  ]
+}

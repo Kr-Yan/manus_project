@@ -1,0 +1,99 @@
+{
+  "id": "workspace-ops",
+  "name": "Workspace Ops",
+  "version": "1.0.0",
+  "kind": "capability",
+  "description": "Provides real local workspace inspection, regex search, file reading, and controlled report/file writing inside the authorized workspace boundary.",
+  "entrypoint": "plugin.py",
+  "fail_mode": "fail_closed",
+  "timeout_sec": 5.0,
+  "permissions": {
+    "fs_read": ["$WORKSPACE"],
+    "fs_write": ["$WORKSPACE"],
+    "allow_network": false,
+    "allow_subprocess": false
+  },
+  "config_schema": {
+    "max_read_bytes": {
+      "type": "integer",
+      "default": 16384,
+      "min": 256,
+      "max": 131072,
+      "label": "Max Read Bytes",
+      "description": "Maximum bytes returned by fs_read per call."
+    },
+    "writable_subdir": {
+      "type": "string",
+      "default": "reports",
+      "label": "Writable Subdirectory",
+      "description": "Relative subdirectory inside workspace allowed for fs_write_file (empty string allows workspace root)."
+    }
+  },
+  "tools": [
+    {
+      "name": "fs_list",
+      "description": "List files and directories inside the authorized workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative path inside the workspace (default '.')."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "fs_read",
+      "description": "Read a UTF-8 text file inside the authorized workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative path to the file inside the workspace."
+          }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "fs_search",
+      "description": "Search for a regex or keyword across text files in the workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regular expression or plain keyword to search for."
+          },
+          "path": {
+            "type": "string",
+            "description": "Optional relative subdirectory to narrow search (default '.')."
+          }
+        },
+        "required": ["pattern"]
+      }
+    },
+    {
+      "name": "fs_write_file",
+      "description": "Write or update a text file inside the configured writable subdirectory of the workspace.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative path inside workspace (e.g., 'reports/audit.md')."
+          },
+          "content": {
+            "type": "string",
+            "description": "UTF-8 text content to write."
+          }
+        },
+        "required": ["path", "content"]
+      }
+    }
+  ],
+  "hooks": []
+}

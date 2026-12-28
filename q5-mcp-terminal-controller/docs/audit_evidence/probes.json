@@ -1,0 +1,823 @@
+[
+  {
+    "probe": "schema",
+    "tools": [
+      {
+        "name": "terminal_create_session",
+        "input_schema": {
+          "properties": {
+            "cwd": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "shell": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "env": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "cols": {
+              "default": 120,
+              "type": "integer"
+            },
+            "rows": {
+              "default": 36,
+              "type": "integer"
+            },
+            "idle_timeout_sec": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "max_lifetime_sec": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_run_command",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            },
+            "command": {
+              "type": "string"
+            },
+            "wait_ms": {
+              "default": 2000,
+              "type": "integer"
+            },
+            "settle_ms": {
+              "default": 200,
+              "type": "integer"
+            },
+            "max_bytes": {
+              "default": 16384,
+              "type": "integer"
+            },
+            "strip_ansi": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "session_id",
+            "command"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_write",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            },
+            "data": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "special_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "append_newline": {
+              "default": false,
+              "type": "boolean"
+            },
+            "sensitive": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_read",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "wait_ms": {
+              "default": 0,
+              "type": "integer"
+            },
+            "max_bytes": {
+              "default": 16384,
+              "type": "integer"
+            },
+            "strip_ansi": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_get_status",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_list_sessions",
+        "input_schema": {
+          "properties": {
+            "include_closed": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_terminate_session",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            },
+            "force": {
+              "default": false,
+              "type": "boolean"
+            },
+            "remove": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "session_id"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "name": "terminal_resize",
+        "input_schema": {
+          "properties": {
+            "session_id": {
+              "type": "string"
+            },
+            "cols": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "session_id",
+            "cols",
+            "rows"
+          ],
+          "type": "object"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "p0_persistent_interaction",
+    "state": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "printf \"STATE=%s CWD=%s\\n\" \"$AUDIT_VAR\" \"$PWD\"\nSTATE=42 CWD=/tmp/independent_mcp_audit_efzmhch0/state\nubuntu@30f6649dbad9:/tmp/independent_mcp_audit_efzmhch0/state$ ",
+      "raw_bytes_read": 277,
+      "start_cursor": 372,
+      "next_cursor": 649,
+      "total_bytes": 649,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": true,
+      "command": "printf \"STATE=%s CWD=%s\\n\" \"$AUDIT_VAR\" \"$PWD\""
+    },
+    "prompt": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "python3 -c \"a=input('AUDIT_PROMPT:');print('ANSWER='+a)\"\nAUDIT_PROMPT:",
+      "raw_bytes_read": 80,
+      "start_cursor": 649,
+      "next_cursor": 729,
+      "total_bytes": 729,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": true,
+      "command": "python3 -c \"a=input('AUDIT_PROMPT:');print('ANSWER='+a)\""
+    },
+    "answer": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "yes\nANSWER=yes\nubuntu@30f6649dbad9:/tmp/independent_mcp_audit_efzmhch0/state$ ",
+      "raw_bytes_read": 181,
+      "start_cursor": 729,
+      "next_cursor": 910,
+      "total_bytes": 910,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    }
+  },
+  {
+    "probe": "negative_cursor",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "cursor must be >= 0."
+    }
+  },
+  {
+    "probe": "zero_read",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "max_bytes must be between 1 and 65536."
+    }
+  },
+  {
+    "probe": "huge_wait",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "wait_ms must be between 0 and 10000."
+    }
+  },
+  {
+    "probe": "empty_write",
+    "result": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "bytes_written": 0,
+      "special_key": null,
+      "sensitive": false,
+      "status": "running"
+    }
+  },
+  {
+    "probe": "nul_write",
+    "result": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "bytes_written": 1,
+      "special_key": null,
+      "sensitive": false,
+      "status": "running"
+    }
+  },
+  {
+    "probe": "oversize_write",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "Write payload exceeds max_write_bytes (65536)."
+    }
+  },
+  {
+    "probe": "empty_create_command",
+    "result": {
+      "ok": true,
+      "session_id": "term_186fb1adadb2",
+      "label": null,
+      "status": "running",
+      "mode": "shell",
+      "shell": "/bin/bash",
+      "command": "",
+      "cwd": "/tmp/independent_mcp_audit_efzmhch0",
+      "pid": 5891,
+      "pgid": 5891,
+      "exit_code": null,
+      "cols": 120,
+      "rows": 36,
+      "created_at": 1798438332.967,
+      "ended_at": null,
+      "uptime_sec": 0.006,
+      "idle_sec": 0.0,
+      "idle_timeout_sec": 600.0,
+      "max_lifetime_sec": 3600.0,
+      "total_bytes": 0,
+      "buffered_bytes": 0,
+      "buffer_capacity_bytes": 32768,
+      "last_read_cursor": 0,
+      "unread_bytes": 0,
+      "truncated_ever": false,
+      "total_evicted_bytes": 0,
+      "termination_reason": null
+    }
+  },
+  {
+    "probe": "nul_create_command",
+    "result": {
+      "ok": false,
+      "error_code": "SPAWN_FAILED",
+      "message": "Failed to start PTY session: embedded null byte",
+      "hint": "Verify the shell/command executable exists and working directory is accessible."
+    }
+  },
+  {
+    "probe": "env_invalid_type",
+    "result": {
+      "sdk_error": "Error executing tool terminal_create_session: 1 validation error for terminal_create_sessionArguments\nenv.PATH\n  Input should be a valid string [type=string_type]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+      "is_error": true
+    }
+  },
+  {
+    "probe": "env_nul",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "Invalid environment variable value for 'A'."
+    }
+  },
+  {
+    "probe": "env_override",
+    "output": "ERROR: ld.so: object '/nonexistent-audit.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nPATH=/tmp/audit_fake_path\nERROR: ld.so: object '/nonexistent-audit.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\nSHELL=/bin/bash\nCOLORTERM=truecolor\nPYTHONUNBUFFERED=1\nPWD=/tmp/independent_mcp_audit_efzmhch0\nLOGNAME=root\nLD_PRELOAD=/nonexistent-audit.so\nHOME=/home/ubuntu\nTERM=xterm-256color\nUSER=root\nSHLVL=0\nLC_CTYPE=C.UTF-8\nAUDIT_TOKEN=explicit-secret\nPATH=/tmp/audit_fake_path\n_=/usr/bin/env\n"
+  },
+  {
+    "probe": "invalid_run_side_effect",
+    "result": {
+      "ok": false,
+      "error_code": "INVALID_ARGUMENT",
+      "message": "wait_ms must be between 0 and 10000."
+    },
+    "file_exists": true
+  },
+  {
+    "probe": "future_cursor_poison",
+    "future": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "",
+      "raw_bytes_read": 0,
+      "start_cursor": 1000000000000,
+      "next_cursor": 1000000000000,
+      "total_bytes": 1142,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "implicit": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "",
+      "raw_bytes_read": 0,
+      "start_cursor": 1000000000000,
+      "next_cursor": 1000000000000,
+      "total_bytes": 1362,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "explicit": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "echo AFTER_FUTURE_CURSOR\nAFTER_FUTURE_CURSOR\nubuntu@30f6649dbad9:/tmp/independent_mcp_audit_efzmhch0/state$ ",
+      "raw_bytes_read": 220,
+      "start_cursor": 1142,
+      "next_cursor": 1362,
+      "total_bytes": 1362,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    }
+  },
+  {
+    "probe": "utf8_small_read_stall",
+    "first": {
+      "ok": true,
+      "session_id": "term_eeee5cac4294",
+      "status": "running",
+      "exit_code": null,
+      "output": "",
+      "raw_bytes_read": 0,
+      "start_cursor": 0,
+      "next_cursor": 0,
+      "total_bytes": 3,
+      "unread_bytes": 3,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "second": {
+      "ok": true,
+      "session_id": "term_eeee5cac4294",
+      "status": "running",
+      "exit_code": null,
+      "output": "",
+      "raw_bytes_read": 0,
+      "start_cursor": 0,
+      "next_cursor": 0,
+      "total_bytes": 3,
+      "unread_bytes": 3,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    }
+  },
+  {
+    "probe": "split_osc",
+    "first": {
+      "ok": true,
+      "session_id": "term_4eab6a597c5e",
+      "status": "running",
+      "exit_code": null,
+      "output": "0;PRIVATE_TITLE",
+      "raw_bytes_read": 17,
+      "start_cursor": 0,
+      "next_cursor": 17,
+      "total_bytes": 17,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "second": {
+      "ok": true,
+      "session_id": "term_4eab6a597c5e",
+      "status": "running",
+      "exit_code": null,
+      "output": "VISIBLE\n",
+      "raw_bytes_read": 10,
+      "start_cursor": 17,
+      "next_cursor": 27,
+      "total_bytes": 27,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    }
+  },
+  {
+    "probe": "binary_non_utf8",
+    "output": "��AB\n",
+    "status": {
+      "ok": true,
+      "session_id": "term_6b6f564b76b0",
+      "status": "exited",
+      "exit_code": 0,
+      "output": "",
+      "raw_bytes_read": 0,
+      "start_cursor": 7,
+      "next_cursor": 7,
+      "total_bytes": 7,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": true
+    }
+  },
+  {
+    "probe": "password_no_echo",
+    "prompt": {
+      "ok": true,
+      "session_id": "term_f661c3bfcdff",
+      "status": "running",
+      "exit_code": null,
+      "output": "Password:",
+      "raw_bytes_read": 9,
+      "start_cursor": 0,
+      "next_cursor": 9,
+      "total_bytes": 9,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "output": "Password:\nLENGTH=21\n",
+    "secret_visible": false
+  },
+  {
+    "probe": "flood_immediate_terminate",
+    "elapsed": 0.04182344900004864,
+    "status": {
+      "ok": true,
+      "session_id": "term_2dce9ecb8f31",
+      "label": null,
+      "status": "terminated",
+      "mode": "command",
+      "shell": "/bin/bash",
+      "command": "yes AUDIT_FLOOD",
+      "cwd": "/tmp/independent_mcp_audit_efzmhch0",
+      "pid": 5903,
+      "pgid": 5903,
+      "exit_code": -9,
+      "cols": 120,
+      "rows": 36,
+      "created_at": 1798438335.147,
+      "ended_at": 1798438335.355,
+      "uptime_sec": 0.208,
+      "idle_sec": 0.0,
+      "idle_timeout_sec": 600.0,
+      "max_lifetime_sec": 3600.0,
+      "total_bytes": 2770629,
+      "buffered_bytes": 32768,
+      "buffer_capacity_bytes": 32768,
+      "last_read_cursor": 0,
+      "unread_bytes": 2770629,
+      "truncated_ever": true,
+      "total_evicted_bytes": 2737861,
+      "termination_reason": "terminated",
+      "removed": false
+    },
+    "proc_state": null
+  },
+  {
+    "probe": "concurrent_reads",
+    "count": 12,
+    "consistent": true
+  },
+  {
+    "probe": "interactive_foreground_job_teardown",
+    "child_output": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "status": "running",
+      "exit_code": null,
+      "output": "python3 -c \"import os,signal,time;signal.signal(signal.SIGHUP,signal.SIG_IGN);print('JOB_PID='+str(os.getpid()),flush=True);time.sleep(60)\"\nJOB_PID=5904\n",
+      "raw_bytes_read": 164,
+      "start_cursor": 1362,
+      "next_cursor": 1526,
+      "total_bytes": 1526,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": true,
+      "command": "python3 -c \"import os,signal,time;signal.signal(signal.SIGHUP,signal.SIG_IGN);print('JOB_PID='+str(os.getpid()),flush=True);time.sleep(60)\""
+    },
+    "child_pid": 5904,
+    "child_state": "S",
+    "termination": {
+      "ok": true,
+      "session_id": "term_68078b3a548f",
+      "label": null,
+      "status": "terminated",
+      "mode": "shell",
+      "shell": "/bin/bash",
+      "command": null,
+      "cwd": "/tmp/independent_mcp_audit_efzmhch0",
+      "pid": 5760,
+      "pgid": 5760,
+      "exit_code": -9,
+      "cols": 120,
+      "rows": 36,
+      "created_at": 1798438331.92,
+      "ended_at": 1798438335.523,
+      "uptime_sec": 3.603,
+      "idle_sec": 0.0,
+      "idle_timeout_sec": 600.0,
+      "max_lifetime_sec": 3600.0,
+      "total_bytes": 1526,
+      "buffered_bytes": 1526,
+      "buffer_capacity_bytes": 32768,
+      "last_read_cursor": 1000000000000,
+      "unread_bytes": 0,
+      "truncated_ever": false,
+      "total_evicted_bytes": 0,
+      "termination_reason": "terminated",
+      "removed": false
+    }
+  },
+  {
+    "probe": "stdio_disconnect_cleanup",
+    "pid": 5909,
+    "state": null
+  },
+  {
+    "probe": "http_origin",
+    "origin": "http://localhost:80.evil.example",
+    "status": 200,
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"prompts\":{\"listChanged\":false},\"resources\":{\"listChanged\":false,\"subscribe\":false},\"tools\":{\"listChanged\":false}},\"instructions\":\"Use terminal_crea"
+  },
+  {
+    "probe": "http_origin",
+    "origin": "http://127.0.0.1:123@evil.example",
+    "status": 200,
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"prompts\":{\"listChanged\":false},\"resources\":{\"listChanged\":false,\"subscribe\":false},\"tools\":{\"listChanged\":false}},\"instructions\":\"Use terminal_crea"
+  },
+  {
+    "probe": "http_origin",
+    "origin": "http://localhost:bogus",
+    "status": 200,
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"prompts\":{\"listChanged\":false},\"resources\":{\"listChanged\":false,\"subscribe\":false},\"tools\":{\"listChanged\":false}},\"instructions\":\"Use terminal_crea"
+  },
+  {
+    "probe": "http_origin",
+    "origin": "http://localhost:80",
+    "status": 200,
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"prompts\":{\"listChanged\":false},\"resources\":{\"listChanged\":false,\"subscribe\":false},\"tools\":{\"listChanged\":false}},\"instructions\":\"Use terminal_crea"
+  },
+  {
+    "probe": "http_origin",
+    "origin": "https://evil.example",
+    "status": 403,
+    "body": "{\"ok\":false,\"error_code\":\"ORIGIN_FORBIDDEN\",\"message\":\"Request Origin is not allowed.\"}"
+  },
+  {
+    "probe": "http_host",
+    "host": "evil.example",
+    "status": 421,
+    "body": "Invalid Host header"
+  },
+  {
+    "probe": "http_host",
+    "host": "localhost.evil.example",
+    "status": 421,
+    "body": "Invalid Host header"
+  },
+  {
+    "probe": "http_host",
+    "host": "localhost:80.evil.example",
+    "status": 421,
+    "body": "Invalid Host header"
+  },
+  {
+    "probe": "http_host",
+    "host": "127.0.0.1:42279",
+    "status": 200,
+    "body": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"prompts\":{\"listChanged\":false},\"resources\":{\"listChanged\":false,\"subscribe\":false},\"too"
+  },
+  {
+    "probe": "http_bad_auth",
+    "auth": "'Bearer wrong'",
+    "status": 401,
+    "body": "{\"ok\":false,\"error_code\":\"UNAUTHORIZED\",\"message\":\"Invalid Bearer token.\"}"
+  },
+  {
+    "probe": "http_bad_auth",
+    "auth": "'Bearer é'",
+    "status": 500,
+    "body": "Internal Server Error"
+  },
+  {
+    "probe": "http_real_sdk",
+    "output": {
+      "ok": true,
+      "session_id": "term_f6d484c86ad1",
+      "status": "running",
+      "exit_code": null,
+      "output": "HTTP_AUDIT_OK\n",
+      "raw_bytes_read": 15,
+      "start_cursor": 0,
+      "next_cursor": 15,
+      "total_bytes": 15,
+      "unread_bytes": 0,
+      "has_more": false,
+      "truncated": false,
+      "dropped_bytes": 0,
+      "settled": false
+    },
+    "pid": 5913
+  },
+  {
+    "probe": "http_disconnect_session_retention",
+    "pid": 5913,
+    "state": "S"
+  },
+  {
+    "probe": "cleanup",
+    "tracked_states": {
+      "5760": null,
+      "5904": null,
+      "5909": null,
+      "5913": null
+    }
+  }
+]

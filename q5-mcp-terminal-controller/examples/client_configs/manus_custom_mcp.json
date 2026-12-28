@@ -1,0 +1,10 @@
+{
+  "connector_type": "custom_mcp",
+  "transport": "streamable-http",
+  "name": "MCP Terminal Controller",
+  "url": "https://<your-forwarded-host>/mcp",
+  "headers": {
+    "Authorization": "Bearer <your-high-entropy-token>"
+  },
+  "startup_command": "/home/ubuntu/mcp-terminal-controller/.venv/bin/mcp-terminal-server --transport streamable-http --host 0.0.0.0 --port 8765 --auth-token <your-high-entropy-token> --allowed-hosts 127.0.0.1:*,localhost:*,<your-forwarded-host> --workspace-root /home/ubuntu/mcp-terminal-controller"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "policy-guard",
+  "name": "Policy Guard",
+  "version": "1.0.0",
+  "kind": "interceptor",
+  "description": "Runtime governance interceptor providing human-in-the-loop tool approval gates, real-time secret/PII redaction before LLM ingestion, and session tool-call quota enforcement.",
+  "entrypoint": "plugin.py",
+  "fail_mode": "fail_closed",
+  "timeout_sec": 3.0,
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "allow_network": false,
+    "allow_subprocess": false
+  },
+  "config_schema": {
+    "require_approval_for": {
+      "type": "string_list",
+      "default": ["fs_write_file"],
+      "label": "Tools Requiring Approval",
+      "description": "Comma-separated or array of tool names that must pause for human approval before execution."
+    },
+    "blocked_tools": {
+      "type": "string_list",
+      "default": [],
+      "label": "Blocked Tools",
+      "description": "Tool names explicitly denied by policy."
+    },
+    "redact_secrets": {
+      "type": "boolean",
+      "default": true,
+      "label": "Redact Secrets / API Keys",
+      "description": "Mask API keys, Bearer tokens, and private key headers before storing or sending to the LLM."
+    },
+    "redact_emails": {
+      "type": "boolean",
+      "default": true,
+      "label": "Redact Emails (PII)",
+      "description": "Mask email addresses in tool outputs."
+    },
+    "max_tool_calls_per_session": {
+      "type": "integer",
+      "default": 12,
+      "min": 1,
+      "max": 100,
+      "label": "Max Tool Calls / Session",
+      "description": "Hard quota on tool invocations per session to prevent runaway loops."
+    }
+  },
+  "tools": [],
+  "hooks": ["before_tool_call", "after_tool_result"]
+}

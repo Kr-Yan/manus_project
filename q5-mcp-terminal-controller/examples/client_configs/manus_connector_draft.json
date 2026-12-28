@@ -1,0 +1,11 @@
+{
+  "description": "Connect Manus to a persistent local POSIX PTY terminal controller over authenticated Streamable HTTP for interactive shells, REPLs, streaming builds, and clean process teardown.",
+  "mcpServers": {
+    "terminal-controller": {
+      "url": "https://<your-forwarded-host>/mcp",
+      "headers": {
+        "Authorization": "Bearer <replace-with-high-entropy-token>"
+      }
+    }
+  }
+}

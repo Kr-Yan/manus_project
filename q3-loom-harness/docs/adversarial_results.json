@@ -1,0 +1,197 @@
+[
+  {
+    "name": "live_endpoint:/",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  },
+  {
+    "name": "live_endpoint:/api/health",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  },
+  {
+    "name": "live_endpoint:/api/plugins",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  },
+  {
+    "name": "live_endpoint:/api/plugins/catalog",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  },
+  {
+    "name": "live_endpoint:/api/sessions",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  },
+  {
+    "name": "http:malformed_json",
+    "status": "PASS",
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "http:unknown_id",
+    "status": "PASS",
+    "detail": "HTTP 404"
+  },
+  {
+    "name": "http:nonascii_id",
+    "status": "PASS",
+    "detail": "HTTP 404"
+  },
+  {
+    "name": "http:negative_integer",
+    "status": "PASS",
+    "detail": "HTTP 400"
+  },
+  {
+    "name": "http:oversized_integer",
+    "status": "PASS",
+    "detail": "HTTP 400"
+  },
+  {
+    "name": "http:empty_source",
+    "status": "PASS",
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "http:nul_path",
+    "status": "PASS",
+    "detail": "HTTP 400"
+  },
+  {
+    "name": "http:invalid_approval",
+    "status": "PASS",
+    "detail": "HTTP 400"
+  },
+  {
+    "name": "http:wrong_json_shape",
+    "status": "PASS",
+    "detail": "HTTP 422"
+  },
+  {
+    "name": "live_invalid_zero_mutation",
+    "status": "PASS",
+    "detail": "installed plugin rows unchanged"
+  },
+  {
+    "name": "permission:open",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:symlink",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:hardlink",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:readlink",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:kill",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:subprocess",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:socket",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:udp",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "permission:ctypes",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "oversized_rpc",
+    "status": "PASS",
+    "detail": "PLUGIN_FRAME_TOO_LARGE; original PID 13974 gone=True"
+  },
+  {
+    "name": "workspace_symlink_read",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "workspace_symlink_write",
+    "status": "PASS",
+    "detail": "PERMISSION_DENIED"
+  },
+  {
+    "name": "midapproval_uninstall_reinstall",
+    "status": "PASS",
+    "detail": "HTTP 200; status=COMPLETED; original messages preserved=True"
+  },
+  {
+    "name": "concurrent_duplicate_approval",
+    "status": "PASS",
+    "detail": "[200, 400]"
+  },
+  {
+    "name": "manifest:array_manifest",
+    "status": "PASS",
+    "detail": "HTTP 400; partial_db_mutation=False; copied=False"
+  },
+  {
+    "name": "manifest:invalid_timeout",
+    "status": "PASS",
+    "detail": "HTTP 400; partial_db_mutation=False; copied=False"
+  },
+  {
+    "name": "manifest:invalid_permissions",
+    "status": "PASS",
+    "detail": "HTTP 400; partial_db_mutation=False; copied=False"
+  },
+  {
+    "name": "malformed_rpc_shape",
+    "status": "PASS",
+    "detail": "HTTP 200; body={\"ok\":false,\"plugin_id\":\"audit-probe\",\"tool_name\":\"scalar\",\"error_code\":\"PLUGIN_MALFORMED_OUTPUT\",\"m"
+  },
+  {
+    "name": "sse_last_event_id",
+    "status": "PASS",
+    "detail": "replayed=[295, 296, 297]; expected=[295, 296, 297]"
+  },
+  {
+    "name": "sse_replay_over_200",
+    "status": "PASS",
+    "detail": "replayed=230/230"
+  },
+  {
+    "name": "revision_reinstall_monotonic",
+    "status": "PASS",
+    "detail": "before=7; after=9"
+  },
+  {
+    "name": "process_hygiene",
+    "status": "PASS",
+    "detail": "isolated leftover/zombie workers=0; []"
+  },
+  {
+    "name": "fd_hygiene",
+    "status": "PASS",
+    "detail": "FD before=8; after=8"
+  },
+  {
+    "name": "live_host_survives",
+    "status": "PASS",
+    "detail": "HTTP 200"
+  }
+]

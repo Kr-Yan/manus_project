@@ -1,0 +1,41 @@
+PASS | live_endpoint:/ | HTTP 200
+PASS | live_endpoint:/api/health | HTTP 200
+PASS | live_endpoint:/api/plugins | HTTP 200
+PASS | live_endpoint:/api/plugins/catalog | HTTP 200
+PASS | live_endpoint:/api/sessions | HTTP 200
+PASS | http:malformed_json | HTTP 422
+PASS | http:unknown_id | HTTP 404
+PASS | http:nonascii_id | HTTP 404
+PASS | http:negative_integer | HTTP 400
+PASS | http:oversized_integer | HTTP 400
+PASS | http:empty_source | HTTP 422
+PASS | http:nul_path | HTTP 400
+PASS | http:invalid_approval | HTTP 400
+PASS | http:wrong_json_shape | HTTP 422
+PASS | live_invalid_zero_mutation | installed plugin rows unchanged
+PASS | permission:open | PERMISSION_DENIED
+FAIL | permission:symlink | {'allowed': True}
+FAIL | permission:hardlink | {'leaked': 'SAFE_EXTERNAL_QA_MARKER'}
+FAIL | permission:readlink | {'target': '/tmp/loom_adversarial_jnytlwiz/outside/fixture.txt'}
+FAIL | permission:kill | {'allowed': True}
+PASS | permission:subprocess | PERMISSION_DENIED
+PASS | permission:socket | PERMISSION_DENIED
+FAIL | permission:udp | {'allowed': True}
+UDP_DELIVERY_EVIDENCE | QA_SAFE_MARKER
+PASS | permission:ctypes | PERMISSION_DENIED
+PASS | oversized_rpc | PLUGIN_FRAME_TOO_LARGE; original PID 4318 gone=True
+PASS | workspace_symlink_read | PERMISSION_DENIED
+PASS | workspace_symlink_write | PERMISSION_DENIED
+PASS | midapproval_uninstall_reinstall | HTTP 200; status=COMPLETED; original messages preserved=True
+PASS | concurrent_duplicate_approval | [200, 400]
+FAIL | manifest:array_manifest | HTTP 500; partial_db_mutation=False; copied=False
+FAIL | manifest:invalid_timeout | HTTP 500; partial_db_mutation=True; copied=True
+FAIL | manifest:invalid_permissions | HTTP 200; partial_db_mutation=True; copied=True
+FAIL | malformed_rpc_shape | HTTP 500; body=Internal Server Error
+PASS | sse_last_event_id | replayed=[299, 300, 301]; expected=[299, 300, 301]
+FAIL | sse_replay_over_200 | replayed=200/230
+FAIL | revision_reinstall_monotonic | before=303; after=303
+PASS | process_hygiene | isolated leftover/zombie workers=0; []
+PASS | fd_hygiene | FD before=8; after=8
+PASS | live_host_survives | HTTP 200
+SUMMARY | PASS=28 FAIL=11 TOTAL=39

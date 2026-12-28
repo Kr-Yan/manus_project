@@ -1,0 +1,25 @@
+=== [1/4] Checking frontend build artifacts ===
+OK: frontend/dist/index.html present.
+=== [2/4] Running full automated test suite (T1–T10, Invariants I1–I6 + Live LLM) ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/ubuntu/loom-harness
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/test_harness.py::test_t1_full_multistep_audit_redaction_and_approval PASSED [ 12%]
+tests/test_harness.py::test_t2_midtask_hotswap_and_context_sync PASSED   [ 25%]
+tests/test_harness.py::test_t3_t4_sandbox_unauthorized_read_and_env_isolation PASSED [ 37%]
+tests/test_harness.py::test_t5_t6_timeout_sigkill_crash_recovery_and_uninstall PASSED [ 50%]
+tests/test_harness.py::test_t7_interceptor_fail_closed_blocks_execution PASSED [ 62%]
+tests/test_harness.py::test_t8_shift_left_invariants_i1_i2_i3 PASSED     [ 75%]
+tests/test_harness.py::test_t9_host_restart_recovers_running_session PASSED [ 87%]
+tests/test_harness.py::test_t10_live_llm_real_tool_calling_and_redaction PASSED [100%]
+
+============================== 8 passed in 9.99s ===============================
+=== [3/4] Running CLI smoke check (loom.py plugins list) ===
+OK: CLI preinstalled = ['workspace-ops', 'policy-guard'] | catalog = ['policy-guard', 'rogue-probe', 'workspace-ops']
+=== [4/4] Enforcing I4 zero-leak check (no zombie or leftover test sandbox_runner processes) ===
+OK: Zero zombie or leaked test plugin subprocesses.
+=== ALL VERIFICATION CHECKS PASSED (100% GREEN) ===
