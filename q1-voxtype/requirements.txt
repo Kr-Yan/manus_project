@@ -1,0 +1,9 @@
+# VoxType Python runtime dependencies (verified on Python 3.12, Ubuntu 24.04)
+# System binaries required for Linux X11 desktop mode:
+#   Xvfb, openbox (or X11 WM), xdotool, xclip, xprop, pulseaudio (pactl, parec, paplay), manus-speech-to-text
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.10.0
+openai>=1.60.0
+Pillow>=10.0.0
+numpy>=1.26.0

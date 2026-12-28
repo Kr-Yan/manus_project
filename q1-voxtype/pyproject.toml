@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxtype"
+version = "0.3.0"
+description = "Linux X11 desktop voice input daemon with real ASR + LLM written-expression polishing and concurrent-safe clipboard injection"
+readme = "docs/DESIGN_AND_DECISIONS.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.10.0",
+    "openai>=1.60.0",
+    "Pillow>=10.0.0",
+    "numpy>=1.26.0",
+]
+
+[project.scripts]
+voxtype = "voxtype.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+voxtype = ["static/*.html"]

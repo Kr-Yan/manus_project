@@ -2,7 +2,7 @@
 
 本仓库汇总了基于统一三阶段工程交付规范（`interview-delivery-sop v1.2.1`）并行研发、并通过独立新鲜上下文六维审查（Gate 3 Adversarial Audit）的多个端到端工程项目，以及配套的方法论与演进记录。
 
-> 当前推送批次包含 **Q2–Q6 五个已冻结交付项目 + SOP 方法论体系**；其余项目（Q1 VoxType、Q7 ShipGate MCP 等）将在确认定稿后陆续补推至本仓库。
+> 当前已推送 **Q1–Q6 六个已冻结交付项目 + SOP 方法论体系**；其余项目（Q7 ShipGate MCP 等）将在定稿后补推至本仓库。
 
 ---
 
@@ -10,6 +10,7 @@
 
 | 目录 | 项目名称 | 类型与核心技术栈 | 独立审查得分 | 自动化验证与探针 | 一键验证入口 |
 | :--- | :--- | :--- | :---: | :--- | :--- |
+| [`q1-voxtype/`](./q1-voxtype/) | **VoxType** | 桌面端语音输入工具（Python `v0.3.0-frozen` / `/dev/shm` `0600` 音频与 ASR 隔离 / AT-SPI2 密码框防护 / 多 MIME 剪贴板无损恢复 / Mac 麦克风适配） | **4.00 / 5.0** | 87/87 全量校验通过（含单元测试、桌面 E2E、59 项边界与安全探针） | `cd q1-voxtype && ./verify.sh` |
 | [`q2-neon-puck/`](./q2-neon-puck/) | **NEON PUCK** | 实时双人 Web 联机桌面冰球（TypeScript / Vite / Canvas / WebSocket 服务端权威物理与房间状态机） | **4.00 / 5.0** | 2× 连续 7 阶段 `verify.sh`、9 E2E、S1–S6 压力测试（16 房间 `P95=17.67ms`）、14 项边界探针 | `cd q2-neon-puck && ./verify.sh` |
 | [`q3-loom-harness/`](./q3-loom-harness/) | **LoomHarness** | 插件化本地 Agent Harness（Python / SQLite 原子审批检查点 / `sys.addaudithook` 路径沙箱 / 实时 Web 控制台） | **4.00 / 5.0** | 12+ pytest、39 项对抗与边界探针、UI E2E 验证、零文件描述符与僵尸进程泄漏 | `cd q3-loom-harness && ./verify.sh` |
 | [`q4-chrome-sidepanel-agent/`](./q4-chrome-sidepanel-agent/) | **Chrome Side Panel Agent** | Manifest V3 浏览器侧边栏 Agent 插件（TypeScript / Vite / MV3 Service Worker 状态检查点 / 0ms DOM TOCTOU 复核 / 递归脱敏） | **4.00 / 5.0** | 12 单元测试、6 项 MV3 端到端测试、26 项安全与边界探针 | `cd q4-chrome-sidepanel-agent && ./verify.sh` |
@@ -51,5 +52,4 @@ pnpm install && ./verify.sh
 
 ## 后续补推计划
 
-- **Q1 — VoxType**：桌面语音输入端（已完成 `v0.3.0-frozen` 冻结，待合并推送）
-- **Q7 — ShipGate MCP**：BYOI 红蓝对抗门禁 MCP（当前 `4.00 / 5.0`，待确认是否进行第二轮打磨后推送）
+- **Q7 — ShipGate MCP**：BYOI 红蓝对抗门禁 MCP（完成后补推）
